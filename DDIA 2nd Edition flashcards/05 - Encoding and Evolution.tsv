@@ -1,0 +1,84 @@
+What is data encoding or serialization?	Turning in-memory values into bytes that can be stored or sent to another process.
+How does data serialization differ from transaction serializability?	Serialization encodes values as bytes; serializability describes concurrent transactions behaving like a one-at-a-time execution.
+What is decoding or deserialization?	Turning encoded bytes back into values a program can use.
+Why does data evolution matter?	Stored data and network messages often outlive the code version that created them.
+What is backward compatibility for a data format?	New code can read data written by old code.
+What is forward compatibility for a data format?	Old code can read data written by new code, usually ignoring fields it does not understand.
+Why do rolling upgrades require compatibility?	Old and new versions run together and must exchange data safely during deployment.
+Why are language-specific serialization formats risky for shared data?	They tie data to a language or runtime and can be hard to evolve or unsafe to decode from untrusted sources.
+Why can deserializing untrusted objects be dangerous?	Some object formats can trigger code execution or construct unsafe objects during decoding.
+What is zero-copy decoding?	Accessing encoded data directly without rebuilding every value into a separate in-memory object representation.
+What are FlatBuffers and Cap'n Proto examples of?	Formats designed to access encoded data with little or no unpacking into separate objects.
+What are advantages of JSON and XML?	They are widely supported, readable, and convenient for exchanging data across languages.
+What type information can JSON lose or leave ambiguous?	It does not directly distinguish integer widths, arbitrary-precision numbers, raw byte strings, or dates.
+Why can large integers cause JSON interoperability problems?	Some readers use floating-point numbers that cannot exactly represent every large integer.
+How are binary bytes often represented in JSON?	As encoded text such as Base64, which increases size and requires agreement on interpretation.
+What does a schema such as JSON Schema add?	An explicit description of expected structure and types for validation and documentation.
+What is a binary JSON-like format?	A format such as MessagePack that encodes JSON-style values more compactly than plain text.
+Why does a binary format not automatically guarantee a much smaller message?	It may still repeat field names and metadata; savings depend on the data and encoding.
+What is Protocol Buffers?	A schema-based binary serialization format that identifies fields using numeric tags.
+What is a field tag in Protocol Buffers?	A stable number identifying a field in the encoded message.
+Why must a Protocol Buffers field tag not be reused?	Old data with that tag could be interpreted as the new field and produce incorrect values.
+Can a Protocol Buffers field be renamed safely on the wire?	Usually yes if its tag and compatible type stay the same; source-code and JSON interfaces may still be affected.
+How can an old Protocol Buffers reader handle a new field?	It uses the encoded field type and length information to skip unknown data.
+Why is adding a required field dangerous during schema evolution?	Old records and writers cannot supply it, so new readers may reject otherwise valid data.
+What should happen to the tag of a removed Protocol Buffers field?	Reserve it rather than assigning it to another field.
+Why are some field-type changes unsafe?	Readers may reject the new representation or silently truncate or misinterpret values.
+What is Avro?	A schema-based encoding format that relies on the writer's schema to interpret compact encoded records.
+What is an Avro writer's schema?	The schema used to encode a particular record.
+What is an Avro reader's schema?	The schema the consuming application expects to work with.
+How does Avro resolve schema differences?	It decodes using the writer's schema and maps fields into the reader's schema using names and compatibility rules.
+Why does Avro not need a field tag on every value?	The writer's schema defines the order and types of the encoded fields.
+How does an Avro reader handle writer fields it does not know?	It reads or skips them using the writer's schema and leaves them out of the reader's result.
+What does an Avro default value do during reading?	It supplies a value when the reader expects a field that the writer's schema did not contain.
+What should an added Avro field usually have for backward compatibility?	A suitable default so new readers can read old records that lack that field.
+What should a removed Avro field have for forward compatibility?	A default in the old reader's schema, allowing that reader to handle new records that omit it.
+What is an Avro union type?	A field type that allows one of several specified types, such as null or string.
+Why is a nullable field not the same as a field with a default?	Allowing null describes a permitted value; a default tells a reader what to use when the writer's schema lacks the field.
+How can an Avro file carry schema information?	The file can store its writer's schema once for the records it contains.
+Why use a schema registry?	To store and identify schema versions so producers and consumers can retrieve the correct schema and check compatibility.
+How can individual database records identify their Avro schema?	Store a schema version or ID with the encoded data and look up the matching schema.
+Why can Avro suit dynamically generated schemas?	It uses field names rather than manually assigned stable numeric tags.
+What are practical benefits of explicit schemas?	Clear contracts, validation, compact encoding, documentation, tooling, and safer compatibility checks.
+What are the main dataflow modes discussed in this chapter?	Through databases, service calls, workflows, and asynchronous messages or events.
+Why does database compatibility need to work in both directions?	New code reads old records, and old code may read records written by new code during a rolling upgrade.
+What can go wrong when old code rewrites a newer record?	It may drop fields it does not understand, losing data written by the newer version.
+How can a system preserve unknown fields during updates?	Use partial updates or an encoding library that retains unknown fields when reading and rewriting records.
+What does data outlives code mean?	Data may remain for years while the application goes through many versions.
+Why can an archival export use one schema even when the source has mixed versions?	The export reads and rewrites records, so it can resolve old versions into one consistent output schema.
+What is a service API?	A defined interface through which one process requests data or work from another.
+What is REST?	An architectural style commonly used for resource-oriented HTTP APIs with standard methods and representations.
+What does OpenAPI describe?	An HTTP API's endpoints, request and response structures, parameters, and related contract details.
+What is RPC?	Remote procedure call: calling an operation in another process through a generated or explicit client interface.
+What is gRPC?	An RPC framework commonly using Protocol Buffers for interface definitions and message encoding.
+Why is a remote call different from a local function call?	It can be slow, fail independently, time out with an unknown outcome, and require data serialization.
+What is location transparency in RPC?	Trying to make a remote operation look like a local call, which can hide important network and failure differences.
+What does a timeout tell an RPC client?	The client stopped waiting; it does not establish whether the server executed the operation.
+What is an idempotent operation?	Repeating the same logical operation has no additional effect after the first successful application.
+Why do retried API calls need idempotency?	The first call may have succeeded despite a lost response, so a retry could otherwise repeat the effect.
+What is service discovery?	Finding the current network addresses of service instances.
+What is load balancing?	Spreading requests across service instances according to a routing policy.
+How can DNS support service discovery?	It maps a service name to reachable addresses, subject to caching and update delays.
+What is a service mesh?	Infrastructure that handles service-to-service traffic concerns such as routing, security, and observability.
+Why is service API evolution often harder than internal code changes?	Clients may be upgraded independently, including mobile apps that keep running old versions for a long time.
+What is a workflow?	A defined sequence or graph of tasks that carries out a larger operation.
+What is a task or activity in a workflow?	One step of work, such as checking fraud, charging a card, or running an ETL job.
+What does a workflow orchestrator do?	Tracks workflow progress and schedules tasks according to dependencies, triggers, and retry rules.
+What does a workflow executor do?	Runs the tasks assigned by the orchestrator.
+What is durable execution?	Persisting execution progress so a workflow can recover after crashes and continue without restarting all completed work.
+How can a durable workflow replay a completed service call?	Use its recorded result rather than perform the call again when replay reaches that completed step.
+Why must durable workflow logic replay deterministically?	Recovery must make the same recorded decisions and reach the same activity sequence as the original run.
+Why can reordering workflow calls break recovery?	The new code's call order may no longer match the execution history being replayed.
+How can workflow versioning protect existing executions?	Keep existing workflows on compatible code and start new executions on the new version.
+Why use a workflow framework's clock and random APIs?	They record or control values so replay does not make different decisions from the original execution.
+Why must durable workflow activities still handle duplicate execution?	An activity may finish externally before its completion is recorded, making a retry necessary after recovery.
+How can a payment activity be safely retried?	Pass a stable idempotency key and make the payment service recognize repeated requests for the same payment.
+What can trigger a workflow?	A schedule, an incoming request or event, another workflow, or a manual action.
+What is event-driven architecture?	Components communicate by producing and reacting to messages about events rather than only making direct synchronous calls.
+What is a message broker?	A service that accepts messages and delivers or stores them for consumers.
+How does a queue usually differ from a topic?	A queue commonly distributes work among consumers; a topic commonly allows multiple subscriptions to receive the same published events.
+What does asynchronous messaging decouple?	A sender and receiver do not need to be running or making progress at exactly the same time.
+What is a practical benefit of broker buffering?	It absorbs temporary consumer outages or bursts, within its retention and capacity limits.
+Does using a broker solve schema evolution?	No. Producers and consumers still need compatible message formats, especially for replaying old messages.
+What is the actor model?	Independent actors keep private state and communicate by sending messages.
+Why do distributed actors need network-aware failure handling?	Their messages cross process or machine boundaries and can be delayed, lost, or retried.

@@ -1,0 +1,102 @@
+What is data integration trying to achieve?	Getting data into the right form in every system that needs it while preserving correctness.
+Why combine specialized data systems?	Different tools are good at different workloads, such as transactions, search, analytics, and caching.
+What is the main risk of combining specialized tools?	Keeping their copies and derived representations aligned despite concurrency, retries, and failures.
+Why define one source of truth for a fact?	It gives conflicting copies a clear authority and a defined direction for propagating changes.
+Why can independent dual writes leave systems inconsistent?	One write can fail or arrive in a different order from another write.
+How does an ordered change log help integration?	Downstream consumers apply committed updates in a shared order instead of racing independent writes.
+Why can deriving data be easier than synchronizing independent writable databases?	There is a clear source and transformation rather than two conflicting authorities for the same facts.
+Why is a total order across unrelated events often unnecessary?	Independent events can be processed separately as long as meaningful dependencies and conflicts are handled correctly.
+What is a cross-system causal dependency?	An action in one system relies on an earlier change in another, such as sending a message after changing a relationship.
+Why can an unfriend action and a later message need causal ordering?	Processing the message before the relationship change can expose content to someone who should no longer have access.
+How can partitioning preserve needed event order?	Route related or potentially conflicting events through the same ordered processing path.
+How are batch and stream processing related?	Both transform inputs into derived outputs; batch handles bounded data, while streaming maintains results as unbounded data arrives.
+Why are deterministic transformations valuable for integration?	The same recorded inputs can reproduce the same derived result after a retry, repair, or migration.
+What is a pure transformation function?	A calculation whose output depends on its explicit inputs and that has no hidden side effects.
+What does managed state add to stream processing?	Long-lived state with defined checkpointing, recovery, and update behavior across incoming events.
+Why can asynchronous derivation improve fault isolation?	A failed consumer can catch up later instead of forcing every producer and other consumer to stop immediately.
+What is the timeliness cost of asynchronous derivation?	Derived systems can lag behind the source until processing catches up.
+Why is reprocessing useful for application evolution?	It can build a new representation from existing history without forcing the old representation to serve every new need.
+What is a safe pattern for replacing a derived view?	Build the new version alongside the old one, catch up on changes, validate it, and switch reads when ready.
+Why is an incremental cutover useful for a large migration?	It limits disruption and allows comparison or rollback while old and new representations coexist.
+What is lambda architecture?	Combining a batch layer for complete historical results with a speed layer for recent low-latency updates.
+What is a drawback of lambda architecture?	Maintaining separate batch and streaming implementations can duplicate logic and create inconsistent results.
+What is kappa architecture?	Using one streaming processing path for live data and replayed history rather than a separate batch implementation.
+What does a replay-based architecture need?	Enough retained history, adequate replay capacity, and processing logic that can reproduce the required state.
+What is an unbundled database?	A system assembled from separate storage, logs, indexes, and processing components rather than one integrated database product.
+How does creating an index resemble bootstrapping a replica?	Read a consistent snapshot, process changes since that snapshot, and then keep applying new updates.
+What is the meta-database idea in this chapter?	Treat an organization's connected data stores and pipelines as one larger data system whose integration needs explicit design.
+When is an integrated database preferable to unbundling?	When one product already meets the workload and reliability needs, avoiding the extra integration and operational work.
+What does a federated database do?	Presents a unified query interface over data kept in multiple underlying systems.
+What is a polystore?	A system that queries across multiple storage technologies or data models.
+What is a foreign data wrapper?	An interface allowing a database to query data managed by another system as if it were a local table.
+How does unifying reads differ from unifying writes?	Federation combines queries across systems; dataflow coordinates how changes are propagated into those systems.
+What is loose coupling between derived-data consumers?	Consumers can evolve, restart, and lag independently through stable event or data interfaces.
+Why is a shared log useful for loose coupling?	New consumers can be added and existing consumers can replay without changing the producer's direct call graph.
+How does dataflow differ from a synchronous service call chain?	Dataflow pushes recorded changes through transformations rather than requiring every dependent service to respond during one request.
+What is the spreadsheet analogy for dataflow?	Changing an input automatically updates dependent formulas, just as a source change should update derived views.
+What does application code do in a dataflow design?	Transforms source data into derived state through explicit, reproducible processing steps.
+What is separation of application code and state?	Keeping durable state in managed storage while application processes can be independently replaced or scaled.
+Why can separating code from state cause repeated data movement?	Application logic must fetch remote data for each computation unless the design maintains useful local derived state.
+How can a stream-table join replace repeated exchange-rate RPCs?	Maintain an updated local exchange-rate table from a stream and join each purchase with the needed rate.
+Why can an index, cache, or model all be considered derived data?	Each is produced by transforming some underlying dataset for a particular use.
+What is the observer pattern?	Registering interest in state changes so dependents can react when the source changes.
+What is the write path in a dataflow system?	The processing done after a change arrives to update stored and derived representations.
+What is the read path?	The work done when a user or service requests a result from those representations.
+Where do the read and write paths meet?	At a stored derived dataset, such as a search index, cache, or materialized view.
+What is the main trade-off in choosing how much to materialize?	More precomputation speeds reads but adds write work, storage, and maintenance.
+Why is precomputing every possible query usually impractical?	The number of possible filters, parameters, and combinations can be enormous.
+How does caching differ from a fully maintained materialized view?	A cache often stores selected results on demand; a maintained view continuously reflects its defined source transformation.
+Why does cache invalidation become difficult across services?	A source change may affect many hidden copies and query results with no clear dependency tracking.
+How can explicit dataflow help cache invalidation?	It makes dependencies and update propagation part of the processing model rather than scattered application logic.
+How can a client device be viewed as a replica?	Its local application state is a copy of server-side or shared state that needs synchronization.
+How can the UI itself be a materialized view?	Rendered pixels are derived from local model objects and updated when those objects change.
+What does extending the write path to the user mean?	Push state changes through derived systems all the way to the client so the UI updates without a fresh query for every change.
+What are WebSockets useful for?	A long-lived bidirectional channel through which clients and servers can exchange updates.
+What are server-sent events useful for?	A server-to-browser event stream over a persistent HTTP connection.
+How can a disconnected client catch up safely?	Resume from a recorded stream position or obtain a new snapshot when required history is no longer retained.
+Why does a client still need an initial read path?	It needs a starting snapshot before applying later incremental updates.
+What is an end-to-end event stream?	A change path connecting a user's action through backend processing to state updates seen on another device.
+How can a read request be treated as an event?	Place the request in a stream and have a processor emit a correlated response after consulting its state.
+Why is a read request similar to a stream-table join?	The query event is matched with stored state to produce a result.
+How is a subscription similar to a persistent join?	It remains active and produces new results when relevant state changes.
+Why might recording read results improve auditability?	It can show what information a user saw before making a decision.
+What is the cost of making reads durable events?	More storage, I/O, latency, and privacy-sensitive history to manage.
+What is the end-to-end argument for correctness?	A lower layer's guarantees help, but complete correctness still needs checks at the boundaries of the whole operation.
+Why does a database transaction not prevent every duplicate user action?	The client can retry the same logical request as a new transaction after losing the first response.
+What is an end-to-end request ID?	A stable identifier carried from the original client action through every retry and downstream effect.
+Why should a retry reuse the original request ID?	A new ID makes the retry look like a different action and defeats duplicate suppression.
+Why must an idempotency record be atomic with the protected change?	A crash must not leave the effect without its deduplication record, or the record without its effect.
+Does exactly-once execution require code to run only once?	No. Execution can repeat while deduplication and recovery make the final effect equivalent to one execution.
+Why do strict uniqueness constraints require coordination?	Competing requests must agree which one owns the value before both can be accepted.
+How can uniqueness checking scale across shards?	Shard by the value that must be unique so all conflicting claims reach the same authority.
+How can a shared log enforce username uniqueness?	Order requests by username's shard, process them sequentially, and emit one acceptance followed by rejections for later conflicts.
+Why must a client wait for a decision event before treating a username as acquired?	Appending a request records the attempt, not the result of validation.
+How can a log-based transfer prevent overdrawing the source account?	Process that account's requests in order, check available funds, and reserve the amount before emitting downstream payment events.
+Why reserve funds before other transfer stages finish?	Later source-account requests must not spend money already committed to an in-progress transfer.
+What lets downstream account processors handle repeated transfer events?	A stable request ID and duplicate suppression tied to each processor's recovered state.
+What makes deterministic processing essential for log-based transfer recovery?	Replaying the same source history must produce the same approval decision and downstream events.
+Does a multi-stage transfer imply immediate atomic visibility everywhere?	No. Its final effects can be correct while intermediate views temporarily show different stages of progress.
+What does timeliness mean for data correctness?	Users observe data that is sufficiently up to date.
+What does integrity mean for data correctness?	Data is not lost, corrupted, duplicated incorrectly, or contradictory to the system's required rules.
+How does stale data differ from corrupt data?	Stale data can become correct by catching up; corruption usually requires explicit detection and repair.
+Why can an eventually consistent system still preserve integrity?	It can apply every valid operation correctly and once in effect, while allowing delayed visibility.
+Why is integrity often more important than immediate freshness?	A delayed account entry can be acceptable; missing money or a wrong balance is a lasting correctness failure.
+What is a compensating transaction?	A new operation that repairs the business consequences of an earlier operation instead of erasing its history.
+What is a loosely enforced constraint?	A rule the business allows to be temporarily violated, with a defined process for resolving the violation.
+How can overselling sometimes be handled without a strict stock constraint?	Record orders correctly, detect the shortage, and use an explicit backorder, substitution, or refund process.
+Why must relaxed constraints be a business decision?	Some violations are recoverable, while others cause unacceptable harm or cannot be compensated.
+What is a coordination-avoiding design?	A design that lets operations progress independently when their required rules can be preserved without synchronous agreement.
+Can coordination avoidance enforce arbitrary strict global constraints?	No. Conflicting operations under strict constraints still need coordination or a different constraint model.
+Why should production systems audit their own data?	Rare hardware faults, software bugs, and incorrect assumptions can violate guarantees without an obvious service outage.
+What is data reconciliation?	Comparing related records or systems to find missing, duplicated, or inconsistent data.
+Why are end-to-end integrity checks stronger than component-only checks?	They cover transformations and handoffs where data can be lost or changed even when each component reports success.
+Why test restoring backups?	A backup is useful only if it can actually recover the required data within acceptable conditions.
+What is data provenance?	Information about where data came from and which inputs and transformations produced it.
+Why does deterministic replay help auditing?	Recompute derived state from recorded inputs and compare it with the live result.
+Why keep the transformation code version with audit evidence?	Different code versions can derive different results from the same input history.
+What is a self-validating or self-auditing system?	A system that continually checks its stored state and processing results against explicit integrity rules.
+What is a Merkle tree?	A tree of hashes that supports efficient checks of dataset contents and proofs that a record is included.
+What can a signed audit log prove, and what can it not prove?	It can provide evidence of later tampering; it does not prove that the original entries were truthful or complete.
+What is certificate transparency an example of?	Using verifiable append-only logs and Merkle-tree proofs to make certificate issuance auditable.
+How does a blockchain relate to a dataflow system?	Its ordered transaction log supplies events, and deterministic contract execution derives state under a Byzantine-tolerant agreement model.
+Why are blockchains not the default solution for ordinary data pipelines?	Their trust model and coordination overhead may exceed what the application needs; lighter audit mechanisms can be enough.

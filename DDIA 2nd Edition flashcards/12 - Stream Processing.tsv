@@ -1,0 +1,109 @@
+What is stream processing?	Continuously processing an ongoing sequence of events rather than waiting for a complete bounded dataset.
+What is an event?	A record of something that happened, often including a timestamp and an identifier or key.
+What is an unbounded dataset?	A dataset with no predetermined end because new records can keep arriving.
+What is a producer or publisher?	A component that emits events or messages.
+What is a consumer or subscriber?	A component that reads and processes events or messages.
+What is a topic?	A named stream or category of messages to which producers publish and consumers subscribe.
+What is publish/subscribe messaging?	A model where producers publish messages and interested consumers receive them through subscriptions.
+What happens if producers permanently outrun consumers?	Backlogs grow until backpressure, extra capacity, dropped data, or storage limits force a change.
+Why does message durability matter?	Without durable buffering, events may disappear when a producer, broker, or consumer crashes.
+What is direct messaging without a broker?	Producers send directly to consumers, making buffering, availability, and delivery behavior their responsibility.
+What does a message broker decouple?	Production from consumption in time, availability, and often processing rate.
+What is load balancing among consumers?	Distributing messages across workers so each message is normally handled by one worker in the group.
+What is fan-out in messaging?	Delivering the same message to multiple independent consumers or subscriptions.
+What is a consumer group?	A set of consumers that share the work of one subscription while other groups can process the same topic independently.
+What is a message acknowledgement?	A consumer's signal that a message has been handled and can advance or clear the broker's delivery state.
+Why can a broker redeliver a message?	The consumer may fail before acknowledging it, even if some processing already happened.
+How can retries change observed processing order in a queue?	Later messages may finish before an earlier failed message is redelivered and processed successfully.
+What is at-most-once delivery?	A message may be lost, but the delivery mechanism avoids delivering it again.
+What is at-least-once delivery?	Messages are retried to avoid loss, so consumers may receive duplicates.
+What does exactly-once processing usually mean?	The final committed effects match one application of each logical input, even if execution attempts repeat.
+What is a log-based message broker?	A broker that stores messages in an append-only log and lets consumers track their reading positions.
+What is a topic partition?	An ordered subdivision of a topic's log that can be stored and processed independently.
+What is an offset?	A position identifying a message within one log partition.
+Does a partition offset establish order across an entire topic?	No. It establishes order within that partition unless the system adds cross-partition coordination.
+How does a partition key affect event ordering?	Events with the same key can be routed to one partition and processed in that partition's order.
+How is parallelism commonly limited in a partitioned consumer group?	Each partition is normally assigned to one active consumer in the group, limiting useful parallelism to the partition count.
+Why can a slow consumer block a log partition?	Later events in that ordered partition wait behind the slow event or slow processing task.
+Why might a task queue suit highly variable task durations?	Independent messages can be assigned to free workers without forcing all work through fixed partition sequences.
+What is log retention?	The policy determining how long or how much message history is kept, often independently of whether every consumer has read it.
+What is consumer lag?	How far a consumer's processed position trails the current end of the log, measured in records, bytes, or time.
+What happens if a consumer falls behind the retained log?	It may lose the ability to replay missing events and need a new snapshot or another recovery source.
+What is replay?	Reading earlier retained events again to recover, rebuild state, or run new processing logic.
+Why can independent consumers read at different speeds?	Each tracks its own log position rather than deleting a message globally after one consumer reads it.
+What is the dual-write problem?	Updating two systems independently can leave only one updated or leave them with different event orders.
+Why can writing the database and search index in sequence be unsafe?	A crash between writes or concurrent reordered writes can make them disagree.
+What is change data capture, or CDC?	Extracting committed database changes so they can be applied to other systems.
+How does log-based CDC help maintain a search index?	It sends committed source changes in the relevant source order so the index can follow the database.
+What is a source connector?	A component that extracts data or changes from a source and publishes them into a processing system.
+Why can exposing raw database CDC couple services too tightly?	Consumers may depend on internal table layouts, so a private schema migration can break external applications.
+How can an outbox protect an external event contract?	Expose a separately designed event schema while allowing internal database tables to evolve independently.
+How does CDC resemble replication?	The source database acts like a leader, and derived systems follow its changes.
+Why are database triggers not always the best CDC mechanism?	They add work and application coupling inside database writes; a supported log interface can be more efficient and complete.
+Why does initializing CDC usually need a snapshot plus a log position?	The snapshot supplies existing state, and the log supplies later changes without gaps at the boundary.
+What is log compaction in an event broker?	Removing superseded records for a key while retaining enough recent state to reconstruct its latest value.
+How does log compaction differ from retaining every business event?	Compaction keeps current keyed state, while complete event history preserves all meaningful transitions.
+What is a tombstone in a compacted topic?	A keyed deletion marker telling consumers to remove that key's state.
+Why must tombstone retention account for slow consumers?	A consumer that misses the deletion could rebuild a record that should no longer exist.
+What is the transactional outbox pattern?	Write business changes and an outgoing-event record in one database transaction, then publish the outbox through a separate process or CDC.
+Why does an outbox solve only part of message delivery?	Publishing can still repeat, so consumers need suitable deduplication or idempotent handling.
+How does event sourcing differ from ordinary CDC?	Event sourcing stores business facts as the primary model; CDC exposes changes to the database's stored state.
+How are state and an event log related?	State is the result of applying events; the log records the sequence that produced it.
+Why can an immutable log help debugging?	It preserves the inputs and transitions needed to explain or replay how a result arose.
+What is a ledger?	A durable history of entries used to account for changes, rather than only storing the latest totals.
+Why is immutability not permission to retain personal data forever?	Deletion needs and privacy obligations can require removing, isolating, or rendering historic personal data unreadable.
+What are excision and shunning in immutable-data systems?	Excision removes data from retained history; shunning prevents specified data from being accepted or reintroduced.
+What is a stream-processing operator?	One processing step, such as filtering, mapping, joining, or aggregating events.
+What is stateless stream processing?	Processing each event without needing remembered information from earlier events.
+What is stateful stream processing?	Maintaining information across events, such as counts, windows, tables, or pending join matches.
+What is complex event processing, or CEP?	Detecting patterns across several events, often with conditions on order and timing.
+What is search on streams?	Store search conditions and match each arriving event or document against them, such as sending alerts for new matching listings.
+How does search on streams reverse ordinary search?	Ordinary search stores documents and accepts queries; stream search stores queries and accepts new documents or events.
+What is an example of a complex event pattern?	Several failed logins followed by a successful login from a new location within a short period.
+What is a streaming aggregation?	An incrementally maintained summary, such as events per minute or current totals by customer.
+What is a time window?	A defined interval used to group events for aggregation, joins, or pattern detection.
+What is HyperLogLog used for?	Estimating the number of distinct values using much less memory than an exact set.
+Are all streaming results approximate?	No. Approximation is a chosen optimization for some algorithms, not an inherent property of streaming.
+What is incremental view maintenance?	Updating a derived result using new changes instead of recomputing the entire result from scratch.
+Why can full materialized-view refreshes be wasteful?	A small source change can trigger a large recomputation and leave results stale between refreshes.
+Why can stream processing be unsuitable as a substitute for every RPC?	Request/response work still needs a way to correlate outcomes, communicate errors, and provide acceptable response times.
+What is event time?	The time an event actually occurred, as represented in its data.
+What is processing time?	The time a processing system handles an event.
+Why do event time and processing time diverge?	Events can be delayed by offline devices, queues, network faults, restarts, or replay.
+Why can processing-time windows produce false traffic spikes after an outage?	The processor counts a backlog when it resumes instead of attributing events to when they happened.
+Why does event-time processing help replay reproducibility?	Window membership depends on recorded event timestamps rather than how quickly a replay happens.
+What is a late or straggler event?	An event that arrives after processing has already advanced past its event-time interval.
+Why is finalizing an event-time window difficult?	A delayed event for that window can still arrive later; there is no universal finite maximum delay.
+What is a watermark?	An estimate of event-time progress used to decide when most earlier events are expected to have arrived.
+Does a watermark prove that no earlier event can ever arrive?	Not generally. Its reliability depends on source guarantees and the system's lateness assumptions.
+What are common policies for late events?	Drop them, send them to a separate output, or revise already published results within an allowed lateness period.
+What is a correction or retraction in streaming results?	An update that changes an earlier result when late data or revised source state affects it.
+Why can client event timestamps be untrustworthy?	Device clocks can be wrong, adjusted, or deliberately manipulated.
+How can server receipt time help interpret device events?	It provides another reference for detecting implausible timestamps and estimating timing uncertainty.
+What is a tumbling window?	A fixed-duration, nonoverlapping window, such as each separate minute.
+What is a hopping window?	A fixed-duration window started at regular intervals, potentially overlapping, such as a five-minute window every minute.
+What is a sliding window?	A moving interval defined relative to events or observation times, grouping events that are close enough in time.
+What is a session window?	A group of events separated from other groups by a defined period of inactivity.
+What is a stream-stream join?	Combining events from two streams by key, often within a time window.
+Why does a stream-stream join need state?	The matching event may arrive later or in the opposite order, so earlier events must be remembered.
+Why can a stream-stream join need an expiry policy?	Without a time limit, unmatched events can remain in state forever.
+Why are click events alone insufficient for click-through rate?	They omit searches or impressions with no click, which are needed for the denominator.
+What is a stream-table join?	Enriching events with values from a table, such as adding user profile information to activity events.
+How can a stream processor avoid a remote lookup for every enrichment?	Maintain a local copy of the lookup table from its change stream.
+What is a table-table join in streaming?	Maintaining a joined materialized view as either input table changes.
+Why can one table update create many joined-output changes?	A changed record may join with many records on the other side.
+What is a slowly changing dimension?	Descriptive data that changes over time, where analysis may need the version valid at an event's time.
+Why does join-time semantics matter for enrichment?	Using the current profile can produce different historical results than using the profile version valid when the event occurred.
+What is a temporal or as-of join?	Joining an event with the reference-data version valid at the relevant time.
+Why can replay change stream-table join results?	The lookup table may have changed unless the replay uses the appropriate historical versions.
+What is a checkpoint in stream processing?	A recoverable snapshot of processing state and input positions.
+Why must state and input positions be recovered consistently?	Recovering one without the other can skip effects or apply them twice.
+What is microbatching?	Processing a stream as a sequence of small bounded batches.
+How can checkpointing or microbatches support fault tolerance?	A failed processor restores a known state and reprocesses input after the recorded boundary.
+What is an idempotent sink?	An output destination where repeating the same logical write does not create an additional effect.
+How can source partition and offset help deduplicate output?	They identify an input's processing position so a sink can recognize work already applied.
+Why must deduplication metadata be committed with output changes?	Otherwise a crash can record completion without output or publish output without recording completion.
+What is a transactional sink?	A destination that can atomically commit the outputs and progress needed for the processing guarantee.
+Why do external side effects weaken exactly-once claims?	A framework cannot roll back an email or external payment unless the target supports the necessary protocol or idempotency.
+Why can stream state require replication or a changelog?	A failed worker's in-memory state must be reconstructed without losing all previous processing.
+What must a stream-processing recovery test check?	The final outputs and state after retries and crashes, including missing events, duplicates, ordering, and external effects.

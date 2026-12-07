@@ -1,0 +1,109 @@
+What is a transaction?	A group of reads and writes treated as one unit with defined correctness guarantees.
+What does committing a transaction mean?	Accepting its changes as completed and making them durable according to the database's guarantees.
+What does aborting or rolling back a transaction mean?	Rejecting the transaction and undoing its database changes.
+Why are transactions useful to application developers?	They move some failure and concurrency handling into the database instead of requiring custom recovery code for every operation.
+What does ACID stand for?	Atomicity, consistency, isolation, and durability.
+What is atomicity in ACID?	A transaction's database writes all take effect or none do.
+Why is atomicity sometimes described as abortability?	The database can discard a failed transaction's partial changes so the application can safely retry.
+Does ACID atomicity mean concurrent transactions cannot interfere?	No. Concurrency protection comes from isolation.
+What is consistency in ACID?	Transactions preserve the application's required data rules when the application logic and database constraints are correct.
+What is an invariant?	A rule that must remain true, such as account balances balancing or usernames being unique.
+Why can a database not provide all application consistency by itself?	It cannot infer business rules that are not expressed through constraints and correct transaction logic.
+How does ACID consistency differ from replica consistency?	ACID consistency concerns valid data states; replica consistency concerns agreement and visibility across copies.
+What is isolation?	Rules governing how concurrent transactions see and affect one another.
+What is serializability?	Concurrent transactions behave as if they ran one at a time in some order.
+What is durability?	Once success is acknowledged, committed changes survive the failures covered by the system's storage and replication guarantees.
+Why should durability claims name the failure model?	Surviving one process crash is different from surviving disk loss, a regional outage, or deletion of every replica.
+What does BASE stand for?	Basically available, soft state, and eventual consistency; it is a loose description rather than a precise transaction contract.
+What is a single-object atomic operation?	An indivisible change to one record or value, such as an atomic counter increment.
+Why is a batch multi-put not necessarily a transaction?	It may allow some writes to succeed while others fail and may not isolate them from concurrent work.
+What is a conditional write?	A write performed only if a stated condition still holds, such as a matching version number.
+What is compare-and-set, or CAS?	Replace a value only if its current value matches the expected one.
+Why can multi-object transactions be needed?	One business action may need several rows, indexes, or related records to change together.
+Why should a transaction generally retry as a whole after an abort?	Its earlier reads and decisions may no longer be valid, so retrying only the failed statement can be incorrect.
+What makes unlimited immediate retries harmful?	They can amplify overload and keep conflicting transactions from making progress.
+Why should external effects be kept out of blindly retried transaction code?	A rollback does not unsend an email or reverse an already completed external payment.
+What is read committed isolation?	Reads avoid uncommitted data and writes avoid overwriting another transaction's uncommitted writes; other anomalies can remain.
+What is a dirty read?	Reading another transaction's changes before it commits.
+Why are dirty reads unsafe?	The other transaction may abort, leaving the reader acting on data that never became valid.
+What is a dirty write?	Overwriting data written by another transaction that has not yet committed.
+Why must dirty writes be prevented?	They make rollback and the final meaning of overlapping writes difficult to determine safely.
+What is a cascading abort?	One transaction aborts and forces others that relied on its uncommitted data to abort too.
+How can read committed avoid dirty writes?	Hold a write lock on modified rows until the transaction commits or aborts.
+How can read committed avoid dirty reads without blocking readers?	Keep the last committed version available while a new version remains uncommitted.
+What is read skew?	Reading related values from different moments and observing a combination that never existed as one valid state.
+What is a nonrepeatable read?	Reading the same item again within a transaction and seeing a different committed value.
+Why can read committed produce read skew?	Different statements can see different committed states while other transactions finish.
+What is snapshot isolation?	A transaction reads from a consistent snapshot while writes follow the database's conflict rules.
+Why is a consistent snapshot useful for backups?	It avoids combining rows from incompatible moments while the live database is changing.
+Why do analytical queries benefit from snapshot isolation?	Long scans can see one consistent view instead of mixing values from ongoing updates.
+What is multiversion concurrency control, or MVCC?	Keeping several versions of records so readers can select the versions visible to their snapshot.
+How does MVCC decide what a snapshot can see?	It checks transaction or version metadata to include committed changes visible at the snapshot point and exclude later or uncommitted changes.
+Why can snapshot readers avoid blocking writers?	They can read older versions while writers create new ones.
+Why does MVCC need garbage collection?	Old versions consume space and can be removed once no active snapshot needs them.
+Why must an MVCC index lookup check row visibility?	An index can lead to versions that are too new, too old, or uncommitted for the reader's snapshot.
+What is a copy-on-write tree's snapshot advantage?	A reader can keep an old root and follow an unchanged view while newer updates create a different tree version.
+Why can long-running transactions increase MVCC storage use?	They keep old snapshots alive and delay cleanup of record versions.
+Is repeatable read guaranteed to mean the same thing in every database?	No. Isolation-level names and the anomalies they prevent differ by implementation.
+What is a lost update?	Two transactions read the same old value and one overwrites the other's change.
+How can an atomic database operation prevent a lost increment?	An operation such as UPDATE ... SET count = count + 1 changes the current value without a separate application read-modify-write cycle.
+What is explicit row locking?	Locking a row before inspecting and changing it, often with SELECT ... FOR UPDATE.
+What is optimistic locking?	Checking a version or condition at write time and rejecting the update if the record changed since it was read.
+How can automatic lost-update detection work?	The database detects a conflicting concurrent write, aborts one transaction, and lets the application retry.
+Does snapshot isolation automatically prevent every lost update in every product?	No. Check the database's actual conflict handling and use atomic operations, locking, or conditional writes where needed.
+Why is conflict merging different from preventing lost updates?	Merging accepts competing versions and combines them later; prevention stops one update from silently clobbering another.
+What is write skew?	Transactions read overlapping data, update different records, and together violate a rule even though neither overwrites the other's row.
+What is the on-call doctor example of write skew?	Two doctors each see another doctor on call and independently go off call, leaving nobody available.
+Why can snapshot isolation allow write skew?	Each transaction sees a valid old snapshot, and their writes to different rows may not count as a direct write conflict.
+What is a phantom read?	A repeated query matches a different set of rows because another transaction inserted, deleted, or changed matching records.
+Why is checking that no booking exists unsafe without suitable isolation?	Two transactions can both see no booking and then both insert overlapping reservations.
+Why can locking existing rows fail to protect an absence check?	There may be no row to lock, so another transaction can insert a matching record.
+What is materializing a conflict?	Creating a real record that competing transactions must lock so a previously invisible conflict becomes detectable.
+What are common ways to prevent write skew?	Use serializable isolation, appropriate predicate or range locks, or a schema and constraint design that makes the conflict explicit.
+How does serializability differ from actual serial execution?	Serializability describes the outcome; actual serial execution is one implementation that runs transactions one at a time.
+Why can actual serial execution be fast for some workloads?	Short in-memory transactions avoid concurrency-control overhead and finish quickly.
+Why are interactive transactions awkward for serial execution?	Waiting for the client between statements blocks other work on that execution path.
+What is a stored procedure?	Transaction logic sent to and executed inside the database rather than coordinated through many client round trips.
+Why should stored procedures avoid slow external calls?	The call can hold up the database's transaction execution while waiting on another service.
+How can sharding increase throughput with serial execution?	Different shards execute independently when transactions touch only one shard.
+Why are cross-shard transactions harder for serial execution?	Several shards must coordinate instead of independently running their local transaction streams.
+What is two-phase locking, or 2PL?	A locking approach that acquires locks and then releases them; strict variants retain key locks until transaction completion.
+What is a shared lock?	A lock that allows multiple readers while excluding conflicting writers.
+What is an exclusive lock?	A lock that excludes other conflicting readers and writers for the protected item.
+How does strict 2PL differ from snapshot isolation for blocking?	Conflicting readers and writers may wait for one another instead of reading separate historical versions.
+What is a deadlock?	Transactions wait on locks held by one another so none can proceed.
+How does a database resolve a deadlock?	Detect the cycle and abort a transaction so the others can continue.
+What is a predicate lock?	Protection for all rows matching a condition, including records that could be inserted later.
+What is an index-range or next-key lock?	A lock covering an index range or gap to prevent conflicting changes and phantom inserts.
+Why are index-range locks often broader than exact predicates?	They lock practical index intervals, which may include values outside the precise query condition.
+What is pessimistic concurrency control?	Preventing conflicts up front, commonly by locking and making conflicting operations wait.
+What is optimistic concurrency control?	Allowing work to proceed, then detecting conflicts and aborting transactions that cannot safely commit.
+What is serializable snapshot isolation, or SSI?	Snapshot-based execution with dependency checks that abort transactions when their combined behavior could violate serializability.
+What kinds of dependencies does SSI track?	Cases where one transaction writes data another read, or makes another transaction's snapshot-based decisions unsafe.
+Why can SSI outperform locking under low contention?	Transactions do not wait for most read-write conflicts and only unsafe combinations need retries.
+Why can optimistic execution struggle under high contention?	Many transactions do work that is later discarded after conflict detection.
+What is a distributed transaction?	A transaction spanning multiple nodes, shards, or systems.
+What is atomic commitment?	Getting all transaction participants to agree to commit or all agree to abort.
+Why is independently committing each shard unsafe?	One shard may commit while another fails, leaving a partially applied business operation.
+What is two-phase commit, or 2PC?	An atomic-commit protocol with a prepare phase followed by a commit-or-abort decision.
+Who are the coordinator and participants in 2PC?	The coordinator manages the final decision; participants hold the data and vote on whether they can commit.
+What does a participant promise when it votes yes in 2PC?	It has durably prepared and can commit later; it cannot independently abandon the transaction afterward.
+What happens if any participant votes no during prepare?	The coordinator decides to abort the transaction.
+What is the commit point in 2PC?	The coordinator durably records the commit decision before telling participants to commit.
+What is an in-doubt transaction?	A prepared participant is waiting to learn the coordinator's final decision.
+Why can classic 2PC block after coordinator failure?	Prepared participants cannot safely choose commit or abort until they recover the decision.
+How do 2PL and 2PC differ?	2PL controls concurrency and isolation; 2PC coordinates atomic commit across participants.
+What is three-phase commit's main limitation?	Its nonblocking behavior depends on timing and network assumptions that ordinary asynchronous networks may not satisfy.
+What is a heterogeneous distributed transaction?	A transaction spanning different systems, such as a database and a message broker.
+What is XA?	A standard interface for coordinating distributed transactions across participating databases and other resources.
+Why can XA become operationally difficult?	In-doubt transactions can hold locks, depend on coordinator recovery, and require coordination across different products.
+What is a heuristic decision in distributed transaction recovery?	An operator or participant forces an outcome without knowing the global decision, potentially breaking atomicity.
+Why can database-internal distributed transactions work better than heterogeneous XA?	One system can integrate replication, coordination, concurrency control, and recovery without a lowest-common-denominator interface.
+How can consensus improve a distributed transaction coordinator?	Replicate its decision state so another coordinator can recover and continue after a node fails.
+How can a database process a broker message effectively once without XA?	In one database transaction, record the unique message ID and apply its changes; commit before acknowledging the broker.
+What happens if a consumer crashes before its database transaction commits?	The transaction aborts, and redelivery can process the message again.
+What happens if a consumer crashes after database commit but before broker acknowledgement?	The message is redelivered, but its recorded ID lets the consumer skip duplicate effects.
+Why must the processed-message ID and business updates commit together?	Otherwise either the work could repeat or the ID could claim completion for work that never happened.
+Why should the processed-message ID have a uniqueness constraint?	It prevents concurrent deliveries from both committing the same message's effects.
+When can a processed-message ID be removed safely?	Only after the system guarantees that delivery or replay of that logical message can no longer repeat its effects.
+Does transaction-based message deduplication cover arbitrary external side effects?	No. External effects need their own idempotency, coordination, or durable handoff.

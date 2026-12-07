@@ -1,0 +1,86 @@
+What is batch processing?	Running computations over a bounded input dataset to produce outputs, usually without serving each input as an interactive request.
+What is a bounded dataset?	A dataset with a defined end, such as yesterday's logs or a particular table snapshot.
+What is the main difference between a batch job and an online service?	A batch job finishes a defined body of work; an online service continually accepts requests and emphasizes response time.
+Why is throughput important for batch work?	The job often needs to finish a large volume of data within a processing window.
+What does a Unix pipeline do?	Connects one command's output to another command's input.
+Why are small Unix tools useful for log analysis?	Each handles one operation, and tools can be combined to extract, sort, count, and rank records.
+What can awk do in a log-processing pipeline?	Extract fields, filter lines, or compute simple values from text records.
+Why must data usually be sorted before using uniq to count duplicates?	uniq combines adjacent matching lines, not duplicates scattered throughout a file.
+What does sort followed by uniq -c accomplish?	Groups equal values and counts how often each occurs.
+What is the Unix philosophy's benefit for data processing?	Tools with simple input/output contracts can be reused and composed into larger workflows.
+Why can a chain of standard tools beat a custom script?	The tools may be highly optimized and reduce the amount of custom code that must be written and maintained.
+What is in-memory aggregation?	Keeping running results in memory, commonly in a hash map keyed by the grouping fields.
+When can in-memory aggregation struggle?	When the number of distinct keys makes its working set exceed available memory.
+What is an external sort?	Sorting data larger than memory by sorting chunks and merging them using storage.
+Why can sorting help aggregate a dataset larger than memory?	Equal keys become adjacent, allowing one group's state to be processed at a time.
+What is a working set?	The data and state an operation needs to access actively while it runs.
+What is a distributed filesystem?	A filesystem whose data is stored across multiple machines but exposed through a shared file interface.
+What is HDFS?	Hadoop Distributed File System: a distributed storage system designed for large files and high-throughput access.
+How does HDFS-style distributed storage differ from a shared network appliance?	HDFS spreads data across independently managed storage nodes; a shared appliance presents centralized storage to its clients.
+What is a data node in a distributed filesystem?	A node that stores file blocks and serves them to readers and writers.
+Why split large files into blocks across machines?	It spreads storage and allows multiple tasks to read different parts in parallel.
+How does replication protect distributed filesystem data?	Copies of blocks on different nodes allow reads and recovery when a node fails.
+What is erasure coding?	Storing data with calculated redundancy so missing pieces can be reconstructed with less storage overhead than full replication.
+What is the trade-off of erasure coding?	It saves storage but can require more computation and data transfer for repair or some reads.
+What is an object-store bucket?	A named container holding objects addressed by keys.
+What is an object key?	The name used to identify an object within a bucket.
+Are slash-separated object keys necessarily real directories?	No. They often provide a naming convention and prefix grouping rather than a traditional directory hierarchy.
+Why are object stores common in modern batch systems?	They provide durable, scalable shared storage that can be used independently of compute nodes.
+How does object storage change data locality?	Workers usually read over the network rather than being scheduled on the machine that stores the data.
+What does a distributed job orchestrator manage?	Starting tasks, assigning resources, tracking status, and responding to failures across a cluster.
+What does a node's task executor do?	Starts task processes, monitors them, reports status, and enforces assigned resource limits.
+What does a cluster resource manager track?	Nodes, available hardware, running tasks, resource allocations, and node status.
+What does a scheduler decide?	Which tasks run when and on which available nodes.
+What are cgroups used for in batch execution?	Controlling and accounting for process resource use, such as CPU and memory.
+Why do schedulers need resource requests?	They must place tasks where enough suitable CPU, memory, disk, or GPU capacity is available.
+What is gang scheduling?	Scheduling a group of tasks together when the workload requires them to run at the same time.
+What is starvation in job scheduling?	A job waits indefinitely or for too long because other work keeps taking the resources it needs.
+What is preemption?	Stopping or interrupting lower-priority work to free resources for other work.
+Why can preemption waste work?	Interrupted tasks may need to rerun computations unless their progress was saved.
+Why do cluster schedulers use heuristics?	Finding a perfect placement for many competing jobs is too expensive; practical rules provide useful decisions quickly.
+What is a DAG of batch jobs?	A directed acyclic graph showing which jobs depend on outputs from other jobs.
+How does workflow scheduling differ from cluster task placement?	Workflow scheduling decides when dependent jobs are ready; cluster scheduling assigns their tasks to machines and resources.
+Why materialize intermediate data between jobs?	It allows independent consumers, cross-tool handoffs, inspection, and recovery without rerunning every earlier stage.
+What is the cost of writing every intermediate stage to storage?	Extra I/O, storage use, and latency compared with piping or keeping data in memory.
+What are spot or preemptible instances?	Discounted compute resources that the provider may reclaim, requiring interruption-tolerant jobs.
+Why can batch processing suit preemptible compute?	Tasks can often be retried from durable inputs when a machine disappears.
+What is MapReduce?	A batch model that maps input records to key-value pairs, groups values by key, and reduces each group.
+What does a mapper do?	Reads an input record and emits zero or more intermediate key-value pairs.
+What does a reducer do?	Processes the values associated with a grouped key and emits output records.
+What is a shuffle?	Redistributing intermediate records so all records for a grouping or join key reach the appropriate processing task.
+Why is shuffle often expensive?	It moves large data volumes over the network and can require sorting, buffering, and disk I/O.
+Why does a hot shuffle key create a bottleneck?	One task may receive far more records than the others and delay the whole stage.
+What is a dataflow engine?	A processing system that runs a graph of operators rather than restricting every job to one map and one reduce stage.
+How can dataflow engines improve on chained MapReduce jobs?	They combine operators, avoid unnecessary intermediate writes, and manage multi-stage execution as one plan.
+What is a sort-merge join?	Sort both inputs by join key, then walk through matching key groups to combine records.
+What is a reduce-side join?	Shuffling records from both inputs by the join key so one task can combine each matching group.
+What is a broadcast or map-side join?	Send a small input to workers processing the large input so they can join locally without shuffling the large side.
+When is a broadcast join a poor choice?	When the supposedly small input is too large to distribute or fit in each worker's memory.
+What is a secondary sort?	Sorting values within each primary key group by an additional field, such as event time.
+Why is GROUP BY similar to a distributed join?	Both often redistribute records by key so related records can be processed together.
+What can go wrong with a skewed join key?	It can overload one task or create an enormous number of output combinations.
+Why use SQL on top of a batch engine?	It makes data processing accessible and lets an optimizer choose execution strategies instead of hard-coding every step.
+What is query optimization in a batch engine?	Choosing efficient filters, join orders, data movement, and operators for the requested result.
+What is a DataFrame API in distributed processing?	A table-like programming interface for transformations that an engine can plan and execute across workers.
+What is lazy evaluation of DataFrame transformations?	Building a plan first and running it when a result or output is requested.
+Why can arbitrary user-defined functions limit optimization?	The engine may not understand their behavior well enough to push filters through them or combine them efficiently.
+What is a data contract?	An agreement about a dataset's structure, meaning, quality, and delivery expectations between producers and consumers.
+What is a data mesh?	An approach where domain teams own and publish data products under shared standards and supporting infrastructure.
+What is a data fabric?	An approach emphasizing shared integration, metadata, and governance capabilities across distributed data sources.
+What is a data lakehouse?	An architecture that combines lake storage with table metadata and query engines to support warehouse-style analysis.
+What is pre-aggregation?	Computing summaries ahead of time so later queries scan less data and respond faster.
+What is an ad hoc analytical query?	A query written to investigate a particular question rather than run as a fixed scheduled report.
+What is batch feature engineering?	Transforming historical data into model inputs for training or prediction.
+What is batch inference?	Running an existing model over a dataset to generate predictions in bulk.
+What is bulk synchronous parallel processing?	Parallel workers perform a round of work, synchronize, and then proceed to the next round.
+What is Pregel's basic graph-processing pattern?	Vertices update their state and send messages across repeated synchronized rounds.
+Why is writing every batch output row directly to a live database risky?	Parallel tasks can overwhelm it, and retries or partial jobs can expose duplicate or incomplete results.
+Why is output publication part of batch correctness?	Consumers should know which complete output version is valid instead of accidentally reading a half-written result.
+How can a stream buffer batch output for serving systems?	The batch job writes sequentially to a log, and downstream systems ingest at a rate they can handle.
+Does using a stream automatically make external batch side effects exactly once?	No. Output publication, retries, deduplication, and consumer behavior still need compatible guarantees.
+Why are immutable inputs valuable for batch retries?	Rerunning the same task can reproduce its output without the source changing underneath it.
+Why can rerunning one failed batch task be enough?	Durable inputs and deterministic stages let the engine recompute that task's outputs without restarting unrelated work.
+What is a straggler task in a batch job?	A task that finishes much later than its peers and delays the stage or job.
+What is speculative execution of a batch task?	Running an extra attempt of a slow task and accepting a valid successful attempt to reduce tail completion time.
+Why must task output handling tolerate multiple attempts?	Retries or speculation can execute the same logical task more than once, so duplicate attempts must not corrupt published output.
+Why should a batch transformation avoid hidden external state?	Results become harder to reproduce if they depend on changing APIs, clocks, or unrecorded inputs.

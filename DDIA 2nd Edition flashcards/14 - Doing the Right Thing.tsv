@@ -1,0 +1,57 @@
+Why are ethical choices part of data engineering?	Data collection, storage, and automated decisions can directly affect people's safety, opportunities, privacy, and control.
+Why is technical correctness insufficient for judging a data system?	A reliable system can still serve a harmful purpose or produce harmful outcomes for the people it affects.
+What does treating data subjects as people change?	It shifts decisions toward dignity, consent, consequences, and meaningful control instead of only maximizing business metrics.
+What is predictive analytics?	Using patterns in existing data to estimate future outcomes or unknown properties.
+Why are predictions about people especially sensitive?	They can affect access to jobs, loans, insurance, housing, and other essential opportunities.
+What is an algorithmic prison in the chapter's discussion?	Repeated automated rejection across important services that leaves someone unable to participate normally in society.
+What is bias in a predictive system?	A systematic distortion in data, modeling, or use that produces unfair or misleading outcomes.
+Why can historical training data reproduce discrimination?	It records past decisions and conditions, including existing unfair treatment.
+Why does removing a protected attribute not necessarily remove bias?	Other fields, such as location, can act as proxies for that attribute.
+What is a proxy variable?	A field that indirectly reveals or strongly correlates with another characteristic, such as a postal code correlating with ethnicity.
+Why is a data-driven decision not automatically objective?	People choose what to measure, which data to collect, the objective, and how the output is used.
+Why does correlation not establish a fair reason to reject someone?	A pattern across a group does not prove an individual's behavior or justify treating that person unfairly.
+What is accountability for an automated decision?	A person or organization remains responsible for explaining, reviewing, and correcting its consequences.
+Why is blaming the algorithm inadequate?	People chose to build, deploy, and rely on the system and remain responsible for its use.
+What is recourse for someone affected by a model decision?	A usable way to challenge the decision, correct bad data, and seek an appropriate remedy.
+Why does overall model accuracy not protect every individual?	A model can perform well on average while being wrong or disproportionately harmful in particular cases or groups.
+Why are opaque models an accountability problem?	They make it harder to understand a decision, detect discrimination, or correct an error.
+What is a self-reinforcing feedback loop?	A system's output changes future inputs in a way that strengthens the same pattern.
+How can hiring based on credit scores create a harmful feedback loop?	Financial hardship lowers a score, the score blocks work, and lack of work causes further hardship.
+What is an echo chamber in recommendations?	Repeatedly showing similar views so users see less disagreement and existing beliefs become reinforced.
+What is systems thinking?	Considering the whole system, including people, incentives, institutions, and feedback effects, rather than only the software.
+Why consider unintended consequences before deployment?	Optimizing a local metric can cause wider harms that the metric does not capture.
+How can the same analysis help or harm vulnerable people?	It can direct assistance to them or enable predatory targeting and exclusion, depending on how it is used.
+What is behavioral tracking?	Recording what people do, such as clicks, movements, purchases, and interactions.
+When can tracking directly benefit users?	When it supports a clear useful purpose, such as improving search relevance or diagnosing product problems.
+Why can advertising incentives conflict with user interests?	Revenue may reward extensive profiling and engagement even when users would prefer less tracking or manipulation.
+What is surveillance in the chapter's discussion?	Systematic observation and collection of information about people's lives and behavior, especially when they have limited awareness or control.
+Why can combining ordinary datasets reveal sensitive information?	Patterns across sources can expose health, relationships, location, or other facts that no single field reveals directly.
+Why is nothing to hide a weak privacy argument?	People still need control and protection, and information harmless in one context can become dangerous in another.
+What is meaningful consent?	A clear, informed, specific, and freely made choice about an understandable use of data.
+Why can a long privacy policy fail to provide meaningful consent?	Users may be unable to understand the actual collection, derived inferences, or future uses described by it.
+Why can take-it-or-leave-it service access undermine free choice?	Refusing a widely used service can carry serious social or professional costs.
+What are network effects in this privacy discussion?	A service becomes harder to avoid because many other people and organizations already depend on it.
+Why can one user's consent be insufficient for a dataset?	Their data may expose information about contacts, family, or other people who never agreed to collection.
+Is consent the only possible basis for processing personal data?	No. The chapter discusses other bases, while emphasizing that a justification does not remove responsibility for appropriate use.
+How does privacy differ from total secrecy?	Privacy means choosing what to disclose, to whom, and for which purpose.
+Why can privacy be described as a decision right?	It gives a person control over disclosure and use rather than handing those choices entirely to the data collector.
+Why do audience settings provide only partial privacy control?	They may limit what other users see while the service still collects and analyzes the underlying data.
+Why does promising not to sell data leave privacy questions unanswered?	The company can still make intrusive inferences or use the data internally in ways the person did not expect.
+Why can a factually correct recommendation still be harmful?	It may reveal sensitive information, trigger painful memories, or ignore the person's context and wishes.
+What is data exhaust?	A term for behavioral data produced as a byproduct of using a service; the chapter questions the idea that it is merely worthless waste.
+What is a data broker?	A business that gathers, combines, analyzes, and sells or licenses information about people.
+Why can personal data be both an asset and a liability?	It may support revenue or services but also creates breach, misuse, coercion, and reputational risks.
+Why can future ownership changes alter privacy risk?	A buyer, new manager, or government may use retained data differently from the organization that collected it.
+Why consider future governments when deciding what to retain?	Data collected today may later be compelled or misused under a less protective political environment.
+How does unequal access to information create power?	Organizations can scrutinize people and influence their opportunities while keeping their own methods and conclusions hidden.
+What lesson does the chapter draw from the Industrial Revolution?	Technical progress can bring major benefits and harms; social safeguards are needed rather than assuming progress will regulate itself.
+Why compare retained data with pollution?	Its harmful consequences can persist and spread long after the activity that generated it.
+What is purpose limitation?	Using personal data for clear, stated purposes rather than assuming any future use is acceptable.
+How does data minimization reduce privacy exposure?	Collect only what is needed and remove it when its stated purpose ends, reducing what can be leaked or misused.
+Why can collecting data just in case conflict with privacy goals?	It expands exposure without a defined benefit and invites uses people did not anticipate.
+What is a retention policy?	A defined rule for when data is kept, reviewed, deleted, or made inaccessible.
+Why is deleting unneeded data a practical protection?	Data no longer held cannot later be leaked, stolen, or handed over from that system.
+Why is legal compliance only part of responsible engineering?	A use can meet formal requirements yet still be misleading, unfair, or harmful to the people involved.
+What is self-regulation in the chapter's discussion?	Teams taking responsibility for limiting collection and harmful use instead of waiting for enforcement to force a change.
+Why involve affected people in ethical review?	They can identify harms, needs, and power imbalances that builders may otherwise overlook.
+Why is ethical review an ongoing process?	Data, product behavior, social conditions, and uses change, so consequences and safeguards need repeated evaluation.

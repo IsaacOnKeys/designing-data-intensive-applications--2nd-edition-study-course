@@ -1,0 +1,96 @@
+What is a partial failure?	Some parts of a distributed system fail while others keep running.
+Why are partial failures difficult to handle?	A node may not know whether another node failed, became slow, or completed work whose response was lost.
+What does nondeterministic failure behavior mean?	The same operation can appear to behave differently depending on timing, message delivery, and which components fail.
+What is an asynchronous packet network?	A network that sends individual packets without guaranteeing when each packet will arrive.
+What are possible explanations for a missing response?	The request was lost or delayed, the server failed or is slow, or the response was lost or delayed.
+Why does a timeout leave the operation's outcome uncertain?	The server may have completed the operation before the response disappeared or arrived too late.
+What does TCP provide within a live connection?	An ordered byte stream with retransmission and flow control, rather than application-level transaction guarantees.
+Does a TCP acknowledgement prove that the application committed a request?	No. It acknowledges transport-level receipt, not durable application processing.
+Why can a TCP connection take a long time to fail?	Retransmissions and failure-detection settings can keep it alive while the application receives no useful progress.
+What is flow control in TCP?	Preventing a sender from overwhelming the receiver's available buffering capacity.
+What is congestion control in TCP?	Adjusting transmission to avoid overwhelming the network.
+Why can TCP backpressure be useful?	A slow receiver can cause the sender to slow down instead of growing an unlimited application queue.
+What is a network partition or netsplit?	A communication failure that prevents some nodes from reaching others even though the nodes may still be running.
+How does a network partition differ from sharding?	A network partition is a connectivity fault; sharding is an intentional division of data.
+Why can network faults be asymmetric?	Traffic may succeed in one direction or between some pairs of nodes while failing elsewhere.
+What is fault detection?	Deciding when a component should be treated as failed based on signals such as heartbeats, errors, or timeouts.
+Why is a heartbeat timeout a suspicion rather than proof of failure?	A healthy node can miss heartbeats because of a pause, overload, or delayed network traffic.
+What is the trade-off in choosing a short timeout?	Failures are detected faster, but healthy slow nodes are more likely to be falsely marked failed.
+What is the trade-off in choosing a long timeout?	It reduces false alarms but delays failover and recovery from real failures.
+Why is there no universally safe fixed network timeout?	Queueing and processing delays can vary widely and may exceed any assumed bound.
+What is network congestion?	More traffic reaches a link or destination than it can currently transmit or handle.
+Why can packet queues cause variable latency?	Packets wait behind other traffic, and full queues can drop packets that must be retransmitted.
+What is a noisy neighbor?	Another workload sharing hardware or network resources that degrades your workload's performance.
+What is network jitter?	Variation in packet or request delay over time.
+How does UDP differ from TCP for message delivery?	UDP sends datagrams without built-in ordered delivery, retransmission, or flow control; the application must choose how to handle loss and congestion.
+Why might live audio prefer dropping a packet over retransmitting it?	Audio arriving after its playback deadline is often less useful than continuing with a small gap.
+What is an adaptive failure timeout?	A timeout adjusted using observed response-time behavior instead of one fixed delay for every condition.
+What is a synchronous network model?	A model that assumes a known upper bound on communication delay.
+Why do packet networks often favor dynamic sharing over fixed reservations?	Bursty workloads use capacity more efficiently when idle bandwidth can be shared.
+What is quality of service, or QoS?	Controls that prioritize or reserve resources for particular traffic classes.
+What is admission control?	Accepting work only when sufficient resources are available to meet the intended service guarantees.
+What is a time-of-day or wall clock?	A clock that estimates a calendar timestamp relative to an epoch.
+What is an epoch in timestamp representation?	A reference starting point, such as the Unix epoch, from which a timestamp is counted.
+What is a monotonic clock?	A clock designed to move forward for measuring elapsed time, without wall-clock corrections moving it backward.
+Which clock should measure a request duration?	A monotonic clock, because wall-clock synchronization can change the apparent elapsed time.
+Why should monotonic clock readings not be compared directly across machines?	Their origins and rates are local; they are not shared calendar timestamps.
+What is clock drift?	A clock gradually running faster or slower than a reference clock.
+What is clock skew?	The difference between clock readings on different machines at a given moment.
+What does NTP do?	Network Time Protocol estimates clock error and adjusts machines toward a reference time.
+What is clock slewing?	Gradually changing a clock's rate to correct its offset instead of jumping immediately.
+What is leap-second smearing?	Spreading a leap-second adjustment over time rather than making one abrupt clock change.
+Why can synchronized clocks still be inaccurate?	Network delay, hardware drift, configuration errors, and synchronization outages leave uncertainty.
+Why are wall clocks risky for ordering writes?	A fast clock can assign a later timestamp to an operation that actually happened earlier.
+What is a logical clock?	An ordering mechanism based on operations and messages instead of relying solely on physical time.
+What is a clock uncertainty interval?	A range containing the possible real time, rather than pretending a timestamp is exact.
+What is TrueTime's key idea?	Expose clock uncertainty as an earliest and latest possible time so a system can account for that uncertainty.
+How can waiting out clock uncertainty support transaction ordering?	Delay completion until the assigned timestamp is definitely in the past, under the clock-bound assumptions.
+What is a process pause?	A period when a process makes no progress even though it has not necessarily crashed.
+What can pause a process unexpectedly?	Garbage collection, CPU scheduling, VM migration, paging, disk I/O, or the whole machine being suspended.
+What is stop-the-world garbage collection?	A memory-management phase that pauses application threads while the runtime performs collection work.
+What is steal time for a virtual machine?	Time when its virtual CPU is ready but the host runs something else.
+What is thrashing?	Repeated paging between memory and disk that leaves little time for useful work.
+How does hard real-time differ from real-time analytics?	Hard real-time requires specified timing deadlines; real-time analytics usually means low delay without a guaranteed worst-case bound.
+What is an RTOS?	A real-time operating system designed to support predictable scheduling and timing guarantees.
+Why does a hard response-time guarantee need the whole stack to cooperate?	Operating systems, runtimes, libraries, memory allocation, and I/O can each introduce pauses or unbounded work.
+How can a service reduce the impact of garbage collection pauses?	Reduce allocations, use suitable memory management, and shift traffic away from a node while it pauses.
+Why can checking a lease just before writing still be unsafe?	The process may pause after the check and resume after the lease has expired and another owner has taken over.
+What is a lease?	A right to act as owner for a limited time unless renewed.
+Why does the majority often decide who is leader?	A minority node can be isolated or stale, so its local belief cannot safely establish current ownership.
+What is a quorum?	A sufficiently large set of participants whose agreement is required for an operation or decision.
+Why are overlapping majorities useful?	Two strict majorities share at least one node, helping prevent independent conflicting decisions.
+What is a zombie owner?	A former lock or lease holder that resumes work after losing ownership.
+What is fencing?	Preventing stale owners from performing writes after a newer owner has taken over.
+What is a fencing token?	An increasing ownership number attached to operations so the resource can reject requests from older owners.
+How can fencing work with last-write-wins replicas?	Make the ownership generation dominate the write's ordering value so a newer owner's writes outrank delayed writes from an older owner.
+Why does fencing not by itself defend against a malicious client?	An untrusted client could invent a larger token unless authentication and trusted token issuance prevent it.
+Where must fencing be enforced?	At the protected resource or write path, where stale operations can actually be rejected.
+Why is a random unique lock ID not enough for fencing?	Uniqueness does not establish which owner is newer; fencing needs an order or equivalent conditional ownership check.
+Why should a resource remember the highest accepted fencing token?	So a delayed request with an older token cannot overwrite a newer owner's work.
+What are term, epoch, or ballot numbers used for?	Identifying leadership generations or proposal rounds so stale participants can be recognized.
+How can a conditional write help fence stale owners?	It applies the update only if the stored ownership or version condition still matches.
+What is STONITH?	Shoot the other node in the head: forcibly disabling an old node to stop it from acting as an owner.
+What is a Byzantine fault?	Arbitrary or misleading behavior, including a node sending contradictory information to different peers.
+How does a crash fault differ from a Byzantine fault?	A crash stops progress; a Byzantine node can continue participating with incorrect or inconsistent behavior.
+When can Byzantine fault tolerance be relevant?	When participants are not fully trusted or arbitrary malicious behavior must be tolerated.
+Why are checksums useful even without Byzantine consensus?	They detect accidental corruption in storage or transmission.
+What is a system model?	The assumptions an algorithm makes about delays, clocks, failures, and node behavior.
+What is a partially synchronous model?	A model where useful timing bounds eventually hold, although delays may be unpredictable for some periods.
+What is an asynchronous system model?	A model with no fixed upper bound on message delays or process execution delays.
+What is a crash-stop fault model?	A failed node stops and never returns.
+What is a crash-recovery fault model?	A node can crash and later restart, usually retaining durable state but losing volatile memory.
+What is a safety property?	A rule that must never be violated, such as never committing two owners for the same exclusive slot.
+What is a liveness property?	A guarantee of eventual progress, such as a valid request eventually completing under the required conditions.
+Why separate safety from liveness?	A system may safely stop during bad conditions and resume progress when its assumptions hold again.
+What is formal verification?	Using a precise model and proof techniques to establish that stated properties follow from stated assumptions.
+What is model checking?	Systematically exploring a bounded or simplified model's possible states to find violations of required properties.
+What is a limitation of model checking?	The model may be simplified or bounded, and the real implementation may behave differently.
+What is TLA+ used for?	Specifying and checking concurrent or distributed algorithms before relying on an implementation.
+What is property-based testing?	Generating many inputs or operation sequences and checking that required properties always hold.
+What is fuzzing?	Trying varied or unexpected inputs and execution conditions to expose bugs.
+What is chaos engineering?	Controlled fault experiments on running systems to check resilience and operational assumptions.
+What is Jepsen used for?	Testing distributed-system claims by running operations and faults, then checking observed histories for correctness violations.
+What is deterministic simulation testing?	Running code in a controlled simulation where scheduling, time, randomness, and faults can be reproduced.
+Why record a simulation's random seed?	It helps reproduce the exact failure sequence for debugging and regression checks.
+What are application-, runtime-, and machine-level deterministic simulations?	Controlling nondeterminism through explicit application interfaces, a controlled execution runtime, or a simulated whole machine.
+Why combine formal models with implementation testing?	Models catch protocol errors; tests can catch coding bugs and mismatches between the model and real behavior.

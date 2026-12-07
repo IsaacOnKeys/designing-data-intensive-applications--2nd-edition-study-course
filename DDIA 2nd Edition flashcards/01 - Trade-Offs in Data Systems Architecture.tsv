@@ -1,0 +1,74 @@
+What makes an application data-intensive?	Its main challenges involve storing, moving, updating, and querying data reliably, rather than doing heavy calculations.
+What is a frontend?	The user-facing part of an application, such as browser code or a mobile interface.
+What is a backend?	Server-side code that handles requests, applies business logic, and accesses data systems.
+What is a stateless application server?	A server that keeps the durable state needed for future requests outside its own local memory.
+What is an architectural trade-off?	A choice that improves one goal while making another harder, such as faster reads at the cost of more expensive writes.
+What does a database provide?	Persistent storage and a way to retrieve and update records.
+What does a cache provide?	A stored copy of data or a computed result that makes later requests faster.
+What does a search index provide?	A data structure designed to find records by words, filters, or other search criteria.
+How do batch and stream processing differ?	Batch jobs process a bounded dataset; stream processors keep handling new events as they arrive.
+What is an operational system?	A system that supports day-to-day application actions, such as placing orders or updating account details.
+What is OLTP?	Online transaction processing: many small, low-latency reads and writes for application activity.
+What is a point query?	A lookup of a specific record or small set of records, usually by a key.
+What is OLAP?	Online analytical processing: queries that scan and summarize many records to answer analytical questions.
+How do typical OLTP and OLAP queries differ?	OLTP queries touch a few records and are usually predefined; OLAP queries scan many records and often support ad hoc exploration.
+How do typical OLTP and OLAP write patterns differ?	OLTP creates, updates, or deletes individual records; OLAP often ingests batches or streams from other systems.
+What is business intelligence, or BI?	Using reports and analysis to understand business activity and guide decisions.
+What do data engineers connect?	They build and operate the pipelines and infrastructure that move data from source systems to analytical and other downstream systems.
+What is real-time or product analytics?	Analysis of newly arriving data with fast query responses, often used directly inside an application.
+What is a data warehouse?	A central analytical database that combines data from multiple sources for reporting and analysis.
+Why separate a data warehouse from operational databases?	Large analytical scans can interfere with application requests, and analytics benefits from a different storage layout and combined datasets.
+What is a data silo?	Data kept inside one system that is difficult to combine with data elsewhere.
+What is ETL?	Extract data from sources, transform it into the required shape, and load it into a destination.
+What is ELT?	Extract and load data first, then transform it inside the destination system.
+Why use a connector for a SaaS data source?	The vendor may expose data only through an API; a connector handles extraction and ongoing updates.
+What is HTAP?	Hybrid transactional/analytical processing: supporting transactional access and analytical queries in one system.
+Why does HTAP not remove the need for a warehouse?	A warehouse combines data across many systems; HTAP mainly helps mixed workloads within an application.
+What is a data lake?	A shared repository of files that can hold many kinds of data without requiring one database model or schema.
+How does a data lake differ from a warehouse?	A lake stores flexible files, including unstructured data; a warehouse organizes data for analytical queries.
+What is a data pipeline?	A sequence of steps that extracts, moves, transforms, and delivers data between systems.
+What is reverse ETL?	Sending data or results from analytical systems back into operational tools, such as a CRM.
+What does the sushi principle suggest about data?	Data often becomes less useful as it gets older, so reducing delivery delay can increase its value.
+What is feature engineering?	Turning raw data into inputs that a machine learning model can use.
+What is a system of record?	The authoritative source of truth for a piece of data.
+What is derived data?	Data built from other data, such as a cache, search index, aggregate, or transformed table.
+Why can derived data usually be rebuilt?	Its contents can be calculated again from the source data, provided the required inputs and transformation are available.
+What is data integration?	Keeping data flowing correctly between systems so their different representations stay aligned.
+What does self-hosting mean?	Your team runs and operates the software, whether on rented cloud machines or your own hardware.
+What does on-premises mean?	Running infrastructure in facilities controlled by your organization instead of a public cloud provider.
+What is infrastructure as a service, or IaaS?	Renting infrastructure such as virtual machines, disks, and networking while managing much of the software yourself.
+What does a managed cloud service outsource?	Some operation of the underlying software and infrastructure, such as provisioning, repairs, and upgrades.
+What should drive a build-versus-buy decision?	Your team's capabilities, business priorities, required control, workload, and total operating cost.
+When can cloud elasticity save money?	When demand varies enough that you can release unused capacity instead of paying for idle hardware.
+What is a major downside of managed services?	You have less control over features, debugging, outages, pricing, and how easily you can move away.
+What is vendor lock-in?	Dependence on a provider's interfaces or behavior that makes switching providers costly or difficult.
+What is metered billing?	Charging for measured use, such as compute time, stored bytes, API requests, or data transfer.
+What is a cloud quota?	A limit on resource allocation or request volume that can stop work even when the service itself is healthy.
+What is a data egress cost?	A charge for transferring data out of a service, region, or provider, which can affect where processing should run.
+Why do cloud service dependencies matter during an outage?	A high-level service can fail because a lower-level storage, compute, identity, or networking service failed.
+What does cloud native mean in this book?	An architecture designed to use cloud services and their properties, rather than simply running existing software on a VM.
+What is object storage?	Storage accessed through an API using object names, commonly used for durable files and large data blocks.
+What is a block device?	Storage presented as addressable blocks, like a disk attached to a machine.
+What is separation of storage and compute?	Keeping durable data in a storage service while running processing on independently managed compute resources.
+What does disaggregated storage make easier?	Scaling compute separately from stored data and replacing failed compute nodes without moving all durable data.
+Why not put every tiny database update directly into object storage?	Object storage favors larger objects; small reads and writes can add latency, request cost, and update overhead.
+What is multitenancy?	Sharing a system's infrastructure across multiple customers while isolating their data and workloads.
+What is DevOps?	Shared responsibility for building and operating software, supported by automation and repeatable deployment practices.
+What does an SRE focus on?	Keeping services reliable through engineering, monitoring, automation, and learning from incidents.
+Why are operations still needed with cloud services?	Teams still manage application behavior, access, cost, capacity, dependencies, monitoring, and incident response.
+What is a distributed system?	Multiple processes on different machines communicating over a network.
+What is a node?	A participating process in a distributed system, often running on its own machine or container.
+Why distribute a data system?	To handle more load, survive failures, serve users near their location, or use separate services and specialized hardware.
+What extra problems does distribution introduce?	Network delays, partial failures, uncertain request outcomes, coordination, and harder debugging.
+Why can a single-node design be a good choice?	It avoids network coordination and can be simpler and faster when one machine meets the requirements.
+What is data locality?	Keeping computation near its data, or keeping related data together, to reduce data movement.
+What is observability?	Being able to understand a running system from outputs such as metrics, logs, and traces.
+What is distributed tracing?	Following one request across multiple services to see where work and delays occurred.
+What is a microservice?	A service with a defined responsibility and network API that can be developed and operated with some independence.
+Why should a service own its data interface?	Other services use its API rather than depending directly on private database structures, reducing coupling.
+What does serverless mean?	The provider handles server allocation and operation while you deploy code or use a service; servers still exist underneath.
+What is function as a service, or FaaS?	Running individual functions on demand with infrastructure managed by the provider.
+How does HPC usually differ from cloud application infrastructure?	HPC focuses on large, tightly coordinated calculations; cloud applications often prioritize continuous service, elasticity, and independent workloads.
+Why do legal and social requirements affect data architecture?	They influence what data may be collected, where it may be stored, who may use it, and how deletion must spread.
+What is data minimization?	Collecting and keeping only the data needed for a clear purpose.
+Why is deleting personal data an architectural concern?	Copies can spread into indexes, caches, exports, backups, and derived datasets, so deletion needs a plan across those locations.

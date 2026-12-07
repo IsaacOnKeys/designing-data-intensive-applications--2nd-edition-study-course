@@ -1,0 +1,103 @@
+What is replication?	Keeping copies of the same data on several nodes.
+Why replicate data?	To survive failures, improve availability, serve nearby users, support offline work, or spread read load.
+How is replication different from backup?	Replication maintains usable copies of current data; backups retain recoverable history and can help recover from mistakes copied to every replica.
+What is single-leader replication?	One node accepts writes and sends its changes to follower replicas.
+What are a primary, follower, and read replica?	The primary accepts writes; followers copy its changes, and followers used for reads are read replicas.
+What is a replication log?	An ordered stream of changes that replicas use to follow the source database.
+What is synchronous replication?	A write waits for required replicas to acknowledge it before success is returned.
+What is asynchronous replication?	A write can succeed before followers have received or applied it.
+What is the main durability risk of asynchronous replication?	A failed leader may lose acknowledged writes that never reached the promoted follower.
+What is the availability cost of synchronous replication?	A required replica or network link being unavailable can prevent writes from completing.
+What is semisynchronous replication?	A setup that waits for some replication acknowledgement, often from one follower rather than every follower; exact guarantees depend on the system.
+Why does acknowledging receipt differ from acknowledging durable application?	A replica may have received bytes without having safely persisted or applied the corresponding changes.
+How is a new follower usually initialized?	Copy a consistent snapshot, then replay log changes from the snapshot's recorded log position.
+Why must a snapshot be tied to a replication position?	The follower needs to know which later changes to replay without missing or duplicating part of the history.
+What is a log sequence number?	A position in a database log that identifies how far a replica or snapshot has progressed.
+What can happen if a follower falls behind log retention?	It cannot catch up from the remaining log and may need a fresh snapshot.
+How can shared durable cloud storage simplify follower setup?	A follower can read common stored data instead of receiving a full private disk copy from the leader.
+What is tiered storage in a replicated system?	Keeping recent or frequently accessed data locally while older or shared durable data lives in another storage layer.
+What is a zero-disk architecture?	A design where compute nodes rely on shared durable remote storage rather than keeping a full durable local dataset.
+Why might an object-backed database keep its WAL in a separate fast storage service?	It can acknowledge durable small writes quickly while moving larger data blocks to higher-latency object storage later.
+How can object-store conditional writes help database coordination?	They can atomically replace metadata only if its version still matches, supporting ownership or commit protocols.
+What is FUSE used for with object storage?	Presenting a filesystem-like interface over objects, although some filesystem behaviors may not be supported.
+How does a follower recover after a short outage?	Resume consuming the leader's log from its last recorded position, if that log is still available.
+What is failover?	Promoting another node to leader and redirecting clients and followers after the old leader fails or steps down.
+What are the main steps of automatic failover?	Suspect leader failure, select a new leader, and reconfigure clients and replicas to use it.
+Why is choosing a new leader a coordination problem?	Nodes must agree which leader may accept writes and avoid competing leaders.
+What is split brain?	Two nodes both act as leader for the same data, potentially accepting conflicting writes.
+Why can an overly short failover timeout be harmful?	Temporary slowness may trigger unnecessary leadership changes and additional disruption.
+What is statement-based replication?	Sending SQL statements for followers to execute.
+Why can statement-based replication produce different results on replicas?	Nondeterministic functions, different execution order, or different data states can change what a statement does.
+What is physical WAL replication?	Replicating low-level changes from the database's storage log, often tying replicas closely to storage and software versions.
+What is logical or row-based replication?	Replicating changes in terms of records and fields rather than physical storage pages.
+Why can logical replication help integration?	Other systems can consume record changes without understanding the database's internal page layout.
+What is replication lag?	The delay between a change being committed at its source and becoming visible on a replica.
+What is eventual consistency?	Replicas are expected to converge after writes stop and updates are delivered, without a fixed promise of immediate agreement.
+What is read scaling?	Spreading reads across replicas to increase read capacity.
+Why can read scaling expose stale data?	An asynchronously updated replica may not yet have the latest writes.
+What is read-your-writes consistency?	After you write data, your later reads see that write or a newer value.
+How can an application provide read-your-writes with asynchronous followers?	Read from the leader or wait until a follower has reached the write's recorded replication position.
+Why is cross-device read-your-writes harder?	The system must carry or share the user's last-write position across devices and routes.
+What are monotonic reads?	Once you have seen a version, later reads do not go backward to an older version.
+How can routing support monotonic reads?	Keep a user's reads on a suitable replica or require every chosen replica to meet the last-seen position.
+What are consistent prefix reads?	Reads preserve the order of causally related writes, so an effect does not appear before its cause.
+What is an example of a consistent-prefix violation?	A reply appears before the question it answers because the related updates replicate at different speeds.
+Why should applications plan for unusually large replication lag?	Outages or overload can turn a normally tiny delay into minutes or hours of visibly stale behavior.
+What does NewSQL aim to combine?	Distributed scalability and fault tolerance with strong consistency and transactional features.
+What is multi-leader replication?	Several nodes accept writes and exchange their changes with one another.
+Why use multi-leader replication across regions?	Local writes can be faster and continue during some cross-region network interruptions.
+What is a cloud region?	A geographic area containing the provider's infrastructure and one or more availability zones.
+What is an availability zone?	An infrastructure failure-isolation location within a region, designed with separate facilities or power and networking resources.
+Why does multi-zone replication not guarantee survival of a regional outage?	A region-wide incident can affect every zone in that region, so surviving it needs copies elsewhere.
+What is the main difficulty with asynchronous multi-leader replication?	Different leaders can accept conflicting writes before learning about each other's changes.
+What is a replication topology?	The pattern of links that determines how updates move between replicas.
+What are circular, star, and all-to-all replication topologies?	Updates pass around a ring, through a central node, or directly between every pair of leaders.
+Why can updates arrive out of order in all-to-all replication?	A later update can travel on a faster path than an earlier update it depends on.
+What is a sync engine?	Software that synchronizes local application data with other devices or a server, including updates made while disconnected.
+What does offline-first mean?	The application supports useful operation while disconnected and synchronizes later.
+What does local-first software prioritize?	Fast access to a user's local data and continued control and use without relying on a constantly available server.
+Why do local-first systems need conflict handling?	Several devices may update the same data independently before synchronization.
+What is a write conflict?	Concurrent updates cannot both be represented by simply storing one unchanged value.
+What is conflict avoidance?	Designing ownership or routing so all updates to a piece of data go through one writer when possible.
+What is last write wins, or LWW?	Choosing one competing value using a timestamp or ordered identifier and discarding the others.
+Why can LWW lose data?	Concurrent changes are overwritten even if both users expected their changes to be kept.
+Why are wall-clock timestamps risky for LWW?	Clock skew can make an older real-world update look newer and overwrite a later one.
+What are siblings in a replicated store?	Multiple concurrent versions of a value kept until a conflict-resolution rule merges or chooses among them.
+What is manual conflict resolution?	Showing competing versions to a user or operator and recording their chosen combined or replacement value.
+Why can manual conflict resolution itself conflict?	Different users or replicas may independently resolve the same competing versions before seeing each other's resolution.
+Can concurrent inserts cause a conflict without changing the same row?	Yes. Two distinct booking records can violate a no-overlap rule for the same room and time.
+Why can merging shopping carts with set union be wrong?	It can bring back items that a user deliberately removed.
+What does convergence mean for replicas?	Replicas that have received the same updates end up with the same state.
+What is strong eventual consistency?	Eventual delivery combined with a guarantee that replicas receiving the same updates converge, regardless of arrival order.
+What is a CRDT?	A conflict-free replicated datatype with update and merge rules designed to make replicas converge automatically.
+What is operational transformation, or OT?	Adjusting concurrent operations to account for each other, such as shifting text insertion positions after another insertion.
+How can text CRDTs avoid unstable character positions?	They give elements stable identifiers and express insertions and deletions relative to those identifiers.
+Can automatic merging enforce every business constraint?	No. Some constraints, such as a strict capacity limit, require coordination or a rule that rejects or removes conflicting work.
+What is leaderless replication?	Clients or coordinating nodes send reads and writes to several replicas without a single permanent write leader.
+What do n, w, and r mean in quorum replication?	n is the number of replicas, w is the required write acknowledgements, and r is the required read responses.
+Why is r + w > n useful?	Read and write replica sets must overlap, so a read can contact a replica that received a successful write.
+Does r + w > n alone guarantee linearizable reads?	No. Concurrent writes, incomplete writes, stale version handling, and other protocol details still matter.
+With n=3, w=2, and r=2, how many unavailable replicas can reads and writes usually tolerate?	One, provided the two reachable replicas can satisfy the required operations.
+What is read repair?	A read discovers stale replicas and updates them with the newer value.
+What is anti-entropy?	Background comparison and synchronization that repairs differences between replicas.
+What is hinted handoff?	A reachable node temporarily stores a write or hint for an unavailable replica and forwards it when that replica returns.
+Why is read repair alone insufficient?	Rarely read records may remain stale indefinitely, so background repair is also needed.
+Why is staleness harder to measure in leaderless replication?	There is no single ordered leader log position shared by every replica, so lag often needs indirect comparison or probing.
+Why can a failed quorum write still appear in later reads?	Some replicas may have accepted it even though too few acknowledgements arrived for the write to count as successful.
+What is a sloppy quorum?	Accepting writes on reachable substitute nodes outside a key's normal replica set.
+Why can a sloppy quorum miss read-write overlap?	A later read may contact only normal replicas while the latest write is still on substitute nodes.
+What is a coordinator in a leaderless write?	The node that forwards the client's operation to replicas and gathers enough responses.
+How can local quorums help multi-region latency?	They let operations complete using replicas in one region while remote replication proceeds separately.
+What is the consistency cost of local-only quorums?	Another region may not have the latest write, so cross-region reads and concurrent updates need additional handling.
+What is request hedging?	Sending requests to multiple replicas and using enough of the fastest responses to reduce slow-tail delays.
+What is a gray failure?	A component is degraded or intermittently slow rather than clearly working or completely down.
+Why can leaderless replication handle a slow node well?	Normal requests already contact multiple replicas and can finish without waiting for every node or performing leader failover.
+What is a cost of larger quorums?	More responses must arrive, increasing work and the chance that slow replicas affect latency.
+What does happens-before mean for two writes?	One write knew about or depended on the earlier write, giving them a causal order.
+What are concurrent writes?	Neither write knew about the other; they need not occur at exactly the same clock time.
+Why does a single version number help detect stale updates?	A write can include the version it read, allowing the server to detect changes that happened since then.
+What is a version vector?	A set of per-replica version counters used to track which updates are included and detect concurrent versions.
+Are version vectors and vector clocks exactly the same thing?	They are related, but version vectors summarize replica or object versions while vector clocks track causal ordering of events.
+What is causal context?	Metadata describing the updates a client or version has already seen.
+How do version vectors identify concurrency?	If neither version includes all of the other's updates, neither is causally after the other.
+Why should tombstones and version metadata be managed carefully?	Removing them too early can resurrect deleted data or make old updates look new.

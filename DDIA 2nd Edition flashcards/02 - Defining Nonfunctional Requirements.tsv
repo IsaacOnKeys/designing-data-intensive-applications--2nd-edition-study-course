@@ -1,0 +1,79 @@
+What is a functional requirement?	Something the system must do, such as accept an order or display a timeline.
+What is a nonfunctional requirement?	A target for how the system behaves, such as response time, reliability, scalability, or ease of maintenance.
+Which tables support a simple social network timeline?	Users, posts, and follow relationships linking followers to the users they follow.
+What is a home timeline?	A user's feed of recent posts from people they follow.
+What is fan-out on read?	Building a feed when requested by fetching and combining posts from the accounts a user follows.
+What is fan-out on write?	Adding a new post to each follower's precomputed timeline when the post is published.
+What is a materialized view?	A stored query result that is updated as the underlying data changes.
+How does materializing timelines change the workload?	It makes timeline reads cheap but creates many timeline updates for each published post.
+Why are celebrity accounts a problem for fan-out on write?	One post can require updates to millions of followers' timelines.
+How can a hybrid timeline design handle celebrities?	Precompute ordinary users' posts and merge high-follower accounts' posts when reading a timeline.
+Why can polling waste resources?	Clients repeatedly request updates even when nothing has changed.
+What does server push improve for timeline updates?	The server sends new posts when available instead of making clients repeatedly poll.
+What is response time?	The total time the client waits from sending a request to receiving its response.
+What is throughput?	The number of requests, records, or bytes processed per unit of time.
+What is maximum throughput?	The highest processing rate a system can sustain with its current resources and workload.
+Why do response times rise near capacity?	Requests arrive faster than spare capacity can absorb them, so they spend more time waiting in queues.
+What is service time?	The time a service actively spends processing a request.
+What is a queueing delay?	Time spent waiting for a resource, such as a worker, CPU, connection, or network link.
+What is head-of-line blocking?	A slow item at the front of a queue delays later items that could otherwise finish quickly.
+What is latency in the book's terminology?	A delay during which a request or result is waiting or traveling rather than being actively processed.
+Why is network delay only part of response time?	Response time also includes processing, queueing, and delays across every dependency.
+What is a retry storm?	Many clients retry failed or slow requests and create enough extra load to worsen the failure.
+What is exponential backoff?	Increasing the wait between retries after repeated failures.
+Why add jitter to retry delays?	Random delay spreads retries out so clients do not all retry at the same moment.
+What is a circuit breaker?	A mechanism that temporarily stops calls to a failing dependency so it has a chance to recover.
+What is a token bucket used for?	Rate limiting: work spends tokens that refill at a controlled rate, allowing bounded bursts.
+What is load shedding?	Rejecting some work deliberately so the system can keep handling the remaining work.
+What is backpressure?	A signal or control that slows producers when downstream systems cannot keep up.
+What is a metastable failure?	An overload condition that keeps itself going even after the original trigger is gone, often through retries or degraded efficiency.
+Why can average response time be misleading?	Averages hide the spread of delays and can conceal a slow experience for a meaningful group of users.
+What is the median, or p50, response time?	Half of requests finish at or below that time and half take at least that long.
+What does p99 response time mean?	About 99% of measured requests complete at or below that time; roughly 1% take longer.
+What is tail latency?	The slow end of the response-time distribution, often tracked with high percentiles such as p95 or p99.
+Why do high response-time percentiles matter?	Slow requests affect users and can dominate requests that wait for many downstream operations.
+What is tail amplification?	A request that depends on many services is increasingly likely to encounter at least one slow response.
+Why should performance metrics be measured at the client?	Server-only measurements can miss network delays, queueing before the server, and failures the client actually experiences.
+What is a service-level indicator, or SLI?	A measured aspect of service behavior, such as successful-request rate or response time.
+What is a service-level objective, or SLO?	A target for an SLI, such as a percentage of requests finishing within a time limit.
+What is a service-level agreement, or SLA?	An agreement about service targets and the consequences of missing them.
+Why should a load test keep sending work at the intended rate?	If the test waits for each response before sending more, it reduces load during slowdowns and can hide queueing problems.
+Why should you not average p99 values from several servers?	Percentiles do not combine that way; merge the underlying samples or compatible histograms and calculate the percentile again.
+What is a response-time histogram?	Counts of requests in duration ranges, used to summarize a distribution without retaining every sample.
+What are t-digest and DDSketch used for?	Estimating percentiles from a compact summary of many measurements.
+What is reliability?	Continuing to provide correct service under the conditions and faults the system is designed to handle.
+What is the difference between a fault and a failure?	A fault is a component going wrong; a failure is the overall system no longer providing its required service.
+What is fault tolerance?	Keeping the system working when expected kinds of component faults occur.
+What is a single point of failure?	A component whose failure can stop the service because no working alternative can take over.
+What is availability?	How often a system can provide its intended service, usually measured over a stated period and request population.
+What is a rolling upgrade?	Updating nodes in stages while other nodes keep providing service.
+What is fault injection?	Deliberately causing faults to check whether recovery and fault-tolerance mechanisms work.
+Why does redundancy help with hardware faults?	Another component can keep serving requests when a disk, machine, or other component fails.
+What is a correlated failure?	Several components fail together because they share a cause, such as a power supply, deployment bug, or dependency.
+Why is hardware redundancy insufficient for software bugs?	The same bug can affect every replica, especially when they run the same code and encounter the same input.
+What is a cascading failure?	A failure in one component triggers overload or failures in other components.
+How can a team reduce human-triggered outages?	Use safe defaults, clear interfaces, automation, testing, staged rollouts, and easy rollback.
+Why use a blameless incident review?	It helps people report problems honestly and improves the system and processes that allowed the incident.
+What is graceful degradation?	Keeping essential functions available while reducing features or quality when resources or dependencies fail.
+What is scalability?	The ability to handle a growing workload while maintaining acceptable service and cost.
+What is a load parameter?	A measurable property of demand, such as requests per second, data size, active users, or followers per user.
+Why should load descriptions include skew and peaks?	Average traffic can hide bursts or a few users and keys that cause most of the work.
+What are two useful ways to evaluate scalability?	Measure performance as load grows with fixed resources, or measure the resources needed to hold performance steady.
+What is vertical scaling?	Using a larger machine with more CPU, memory, or storage capacity.
+What is horizontal scaling?	Adding machines and spreading work across them.
+What is elasticity?	Adjusting allocated resources as demand changes.
+What is linear scalability?	Roughly proportional growth in capacity when resources grow, for the workload being measured.
+What is a shared-memory architecture?	Multiple processors access the same memory, typically inside one machine.
+What is a shared-disk architecture?	Multiple compute nodes access the same storage while keeping separate memory.
+What is a shared-nothing architecture?	Each node has its own CPU, memory, and storage and communicates with other nodes over a network.
+Why is there no universal scalable architecture?	Different workloads stress different resources and have different consistency, latency, and cost requirements.
+Why can premature distribution be costly?	It introduces coordination and operational complexity before the workload actually requires it.
+What is maintainability?	How easily people can operate, understand, fix, and change a system over its lifetime.
+What is operability?	Making routine operation, monitoring, diagnosis, recovery, and deployment manageable.
+What is accidental complexity?	Complexity added by implementation choices rather than required by the problem itself.
+What is essential complexity?	Difficulty inherent in the business problem or required behavior rather than the chosen implementation.
+What is a big ball of mud?	A system whose responsibilities and dependencies have become tangled, making changes difficult to understand and control.
+How can domain-driven design support maintainability?	It aligns software concepts and boundaries with the business domain so behavior and ownership are easier to understand.
+How can abstraction improve simplicity?	It hides repeated implementation detail behind a clear interface that people can understand and reuse.
+What is evolvability?	How easily a system can adapt to changed requirements and new uses.
+Why do simplicity and evolvability support each other?	Clear, understandable components are easier to change without unexpected effects elsewhere.

@@ -1,0 +1,118 @@
+What is a storage engine?	The part of a database that organizes data on storage and implements reads and writes.
+What is an embedded database?	A database library running inside the application's process rather than as a separate network service.
+Why can embedded databases suit local applications?	They avoid network calls and provide structured local storage, as with mobile app data or a small standalone analytical workload.
+What is an index?	An extra data structure that helps locate records without scanning all stored data.
+What is the main cost of adding an index?	Writes must update it, and it consumes storage and sometimes memory.
+Why is appending to a log attractive for writes?	It mostly uses sequential writes rather than modifying scattered locations.
+What is a log in a storage engine?	An append-only sequence of records or changes, not necessarily a human-readable application log.
+How can a hash index speed up an append-only key-value log?	An in-memory hash map points each key to the location of its latest value.
+What are two limitations of a simple in-memory hash index?	It must fit the keys in memory and does not efficiently support range queries.
+What is compaction?	Rewriting stored segments to remove obsolete versions and reclaim space.
+What is an SSTable?	A Sorted String Table: an immutable file of key-value entries sorted by key.
+Why can an SSTable use a sparse index?	Sorted keys let the index point to blocks rather than every individual record.
+What is a sparse index?	An index containing entries for selected positions or blocks rather than every record.
+What is a memtable?	An in-memory sorted structure that buffers writes before they are flushed to an SSTable.
+Why does a memtable usually need a write-ahead log?	Memory is lost on a crash; the log allows unflushed writes to be recovered.
+What happens when a memtable becomes full?	It is written to an immutable sorted file, and new writes go to a fresh memtable.
+How does an LSM-tree handle reads?	Check recent in-memory data and relevant sorted files, selecting the newest version of the key.
+What is an LSM-tree?	A log-structured merge-tree: a storage design that buffers writes and merges immutable sorted files in the background.
+What is a tombstone?	A deletion marker that hides older values until compaction can safely remove them.
+Why must compaction keep some tombstones?	Removing a deletion marker too early could allow an older value to reappear.
+Why is merging SSTables efficient?	Their sorted order allows a sequential merge while discarding outdated versions.
+What is a Bloom filter?	A compact structure that can say a key is definitely absent or possibly present.
+Can a Bloom filter return a false positive?	Yes. It can say possibly present for a missing key, causing an unnecessary lookup.
+Can a correctly maintained Bloom filter miss a key that was added?	No. It does not return false negatives for keys inserted into that filter.
+How do Bloom filters help LSM reads?	They skip files that definitely do not contain the requested key.
+What is size-tiered compaction?	Merging similarly sized sorted files into larger files.
+What is leveled compaction?	Organizing files into levels with controlled overlap, trading more rewriting for more predictable reads and space use.
+What is a B-tree index?	A balanced tree of storage pages that guides lookups through key ranges to the target data.
+What is a B-tree root page?	The starting page used to navigate the tree.
+What is a B-tree leaf page?	A page at the bottom of the tree that holds entries or references to their stored records.
+What is a B-tree's branching factor?	The number of child-page references a page can hold.
+What happens when a B-tree page becomes full?	It splits, and a parent page receives a reference to the new page.
+What is copy-on-write page updating?	Writing a changed page to a new location and then updating references rather than overwriting the old page immediately.
+Why can B-tree pages link to their siblings?	Range scans can move directly between neighboring leaf pages instead of navigating back through parents.
+What is prefix compression in index keys?	Storing a common beginning once instead of repeating it in every nearby key.
+What is a latch in a storage engine?	A short-lived internal synchronization mechanism protecting structures such as pages during concurrent access.
+Why is a B-tree balanced?	Its leaf pages stay at the same depth, keeping lookup paths short as data grows.
+What is a torn page?	A storage page left only partly updated after a crash or interrupted write.
+What is a write-ahead log, or WAL?	A durable log of changes written before changing the main database pages, allowing crash recovery.
+How do B-trees and LSM-trees differ in their usual write approach?	B-trees update pages in place; LSM-trees append and later merge sorted files.
+What is write amplification?	Writing more bytes to storage than the application logically changed, because of logging, page updates, or compaction.
+Why does SSD write amplification matter beyond speed?	Extra writes consume flash endurance and can shorten the useful life of the drive.
+Why are random writes still different from sequential writes on SSDs?	Flash erase blocks, internal garbage collection, and request overhead still favor some write patterns despite the absence of moving disk heads.
+What is read amplification?	Reading more data or files than the requested result logically requires.
+What is space amplification?	Using extra storage for old versions, duplicates, indexes, or unused space beyond the current live data.
+Why can LSM-trees offer high write throughput?	They buffer updates and use large sequential writes, although compaction adds background work.
+Why can LSM compaction cause performance problems?	It competes with foreground requests for CPU and I/O; falling behind can cause stalls or write throttling.
+Why can B-trees offer predictable point reads?	A key usually has one place in the index, avoiding searches across multiple sorted files.
+What is a primary-key index?	An index used to find records by their primary key, which identifies each record uniquely.
+What is a secondary index?	An index on fields other than the primary key, used for alternative lookup patterns.
+How does a nonunique secondary index handle repeated values?	It associates one indexed value with multiple record identifiers or includes an identifier in each index entry.
+What is a multicolumn or composite index?	An index whose key combines several fields in a defined order.
+Why does column order matter in a composite index?	Sorting starts with the first column, so leading-column filters usually benefit most.
+What is a heap file?	A place to store rows without keeping them in the index's key order.
+What is a clustered index?	An index arrangement that stores the row data with the index entries rather than in a separate heap.
+What is a covering index?	An index that contains every field needed by a query, allowing the query to avoid fetching the full row.
+What are included columns in an index?	Extra stored fields that can satisfy queries without changing the index's search-key order.
+What is an in-memory database?	A database designed to keep its working data in RAM rather than treating disk pages as its main storage layout.
+Can an in-memory database be durable?	Yes, if it uses durable logs, snapshots, replication, or another persistence mechanism with the required guarantees.
+Why can an in-memory database beat a disk database with cached pages?	It can avoid page management and storage-oriented encodings even when both serve data from RAM.
+What is row-oriented storage?	Storing a row's fields together, useful when requests read or modify individual records.
+What is column-oriented storage?	Storing values from the same column together, useful when queries scan a few columns across many rows.
+Why do analytical queries benefit from column storage?	They can skip unused columns and read compressed values efficiently.
+How are rows reconstructed from separate column files?	Values at corresponding row positions are combined across the columns.
+Why does column storage compress well?	Adjacent values have the same type and often repeat or follow similar patterns.
+What is dictionary encoding?	Replacing repeated values with small codes and storing the code-to-value mapping separately.
+What is bitmap encoding?	Representing matching row positions as bits, making filters easy to combine with bit operations.
+What is run-length encoding?	Storing a repeated value or bit together with how many times it repeats.
+What are Roaring bitmaps?	Compressed bitmaps that adapt their internal representation to the density of set bits.
+How can sort order improve column compression?	Sorting places similar values together, producing longer runs and more predictable patterns.
+Why might analytical storage maintain several sort orders?	Different query filters benefit from different leading sort columns, at the cost of more storage and write work.
+Why are direct in-place updates awkward in column storage?	A single row's values are spread across compressed columns, so changes can require expensive rewrites.
+How can column stores accept frequent small writes?	Buffer new changes in a write-friendly structure, later merge them into column files, and query both layers as needed.
+How does a column-family store differ from a columnar analytical database?	Column families group fields under row keys; columnar analytics stores each column across many rows for efficient scans.
+What does a query engine do?	Parses queries, selects execution plans, and runs operators that read and transform data.
+What is an analytical storage format?	A file layout such as Parquet or ORC that defines how rows and columns are encoded as bytes.
+What is a table format?	Metadata and rules that define which data files form a table and support changes, snapshots, and related table operations.
+How do Iceberg or Delta differ from Parquet?	Parquet encodes data inside files; Iceberg and Delta manage tables made from collections of files.
+What does a data catalog do?	Tracks tables and their metadata so engines and governance tools can discover and manage them.
+What is time travel for an analytical table?	Querying a previous table snapshot rather than only its current state.
+Why do cloud warehouses separate storage and compute?	They can resize query capacity independently of stored data and share durable cloud storage.
+What is a query plan?	The chosen sequence or graph of execution operators, such as scans, filters, joins, and aggregations.
+What is query compilation?	Generating and compiling code specialized to a query so it runs with less interpretation overhead.
+What is vectorized query execution?	Processing batches of column values through an operator instead of interpreting work one row at a time.
+What is SIMD?	Single instruction, multiple data: CPU instructions that operate on several values together.
+Why do tight loops and sequential memory access help analytical queries?	They reduce branching and cache misses and keep the CPU busy processing useful data.
+How does a virtual view differ from a materialized view?	A virtual view stores a query definition; a materialized view stores its computed results.
+What is a materialized aggregate?	A stored summary such as a count or sum, updated or refreshed as source data changes.
+What is a data cube or OLAP cube?	Precomputed aggregates across combinations of dimensions, such as product, store, and date.
+What is the trade-off of a data cube?	It makes supported summaries fast but consumes space and cannot answer every possible detail query.
+What is drill-down in analytics?	Moving from a broad summary to finer detail, such as yearly sales to monthly sales.
+What is slicing and dicing?	Filtering and regrouping analytical data along dimensions to inspect different subsets.
+Why is a concatenated index limited for multidimensional ranges?	Its ordered leading fields make some combinations of independent range filters inefficient.
+What are R-trees and BKD-trees used for?	Indexing multidimensional data, such as geographic locations or numeric ranges across several fields.
+What is an inverted index?	A mapping from each term to the documents containing it.
+What is a term in full-text indexing?	An indexed word or token used as a lookup key for matching documents.
+What is tokenization or word segmentation?	Breaking text into searchable units, which may require language-specific rules or models.
+What are stemming and lemmatization?	Ways of reducing different word forms to a shared searchable form, such as connecting running with run.
+What is an n-gram?	A sequence of n adjacent characters or tokens; character n-grams help find substrings without relying on whole-word matches.
+What is a trigram index?	An inverted index of three-character sequences that can support substring and some pattern searches, with extra storage cost.
+What is a trie?	A tree-like structure organized by successive characters or key parts, useful for prefix and dictionary searches.
+What is a postings list?	The list of document identifiers and possibly positions associated with one indexed term.
+How does full-text search handle several required terms?	It combines their postings lists to find documents containing the required terms.
+What is edit distance?	The number of character changes needed to turn one string into another, useful for typo-tolerant search.
+What is a Levenshtein automaton used for?	Finding terms within a chosen edit distance efficiently.
+What is semantic search?	Searching by meaning rather than requiring matching words.
+What is a vector embedding?	An array of numbers generated by a model to represent content so similar content has nearby representations.
+What is cosine similarity?	A measure based on the angle between vectors, commonly used to compare embeddings.
+What is Euclidean distance?	The straight-line distance between two points represented by vectors.
+What is a multimodal embedding model?	A model that represents several content types, such as text and images, in a compatible vector space.
+What is recall in approximate vector search?	How many of the truly nearest results are returned; improving it usually requires more search work.
+What is retrieval-augmented generation, or RAG?	Retrieving relevant content and providing it as context for a language model's generated answer.
+How does a flat vector index search?	It compares the query vector with every stored vector, giving exact results at a potentially high cost.
+What is an IVF vector index?	An inverted-file index that groups vectors into clusters and searches selected nearby clusters.
+What does increasing IVF probes do?	It searches more clusters, usually improving recall while increasing query work.
+What is an HNSW vector index?	A layered graph of nearby vectors that supports fast approximate nearest-neighbor search.
+What is the trade-off of approximate nearest-neighbor search?	Faster searches and less work, with a chance of missing some truly nearest results.
+How do vector embeddings differ from vectorized execution?	Embeddings represent content as numeric coordinates; vectorized execution processes batches of values efficiently.

@@ -1,0 +1,96 @@
+What is linearizability?	Each operation appears to take effect at one instant between its start and completion, respecting real-time order.
+What is the single-copy illusion of linearizability?	Clients can reason as if there were one up-to-date copy even though data is replicated.
+What does linearizability require after a write completes?	A later read must see that write or a newer one, rather than an older value.
+What may a read return if it overlaps a write?	It may return the old or new value if the complete operation history can still be placed in a valid real-time order.
+Once one read sees a new value, can a later nonoverlapping read return the old value in a linearizable register?	No, unless another write legitimately restores that old value.
+What is a register in consistency examples?	A simple shared value supporting reads and writes.
+What is the linearization point?	The conceptual instant at which an operation takes effect in a linearizable history.
+Does linearizability require perfectly synchronized clocks?	No. Its real-time rule concerns operation ordering, not a requirement for every node to read an identical wall clock.
+How does linearizability differ from serializability?	Linearizability respects real-time ordering of operations; serializability makes transactions equivalent to some serial order.
+What is strict serializability?	Serializable transactions whose order also respects real-time completion before later transactions begin.
+What is sequential consistency?	Operations fit one shared order that preserves each client's operation order, without necessarily preserving cross-client real-time order.
+Why can a serializable system still return stale results?	Serializability alone does not require the serial order to match real time.
+Why is linearizable compare-and-set useful for uniqueness?	Competing clients can atomically claim one value so only one succeeds.
+Why do distributed locks often need linearizable operations?	Competing nodes must agree which one acquired the lock rather than each seeing a locally available copy.
+What can go wrong when a file store and queue have different consistency guarantees?	A consumer can receive a message about a file before that file is visible through its storage read path.
+Can single-leader replication be linearizable?	Yes, with a correct leader protocol and suitable read/write handling; asynchronous follower reads generally are not.
+Why are asynchronous multi-leader writes not linearizable?	Disconnected leaders can accept competing updates without a single real-time order visible to all readers.
+Why do ordinary leaderless quorums not automatically provide linearizability?	Overlapping replica sets alone do not ensure every operation observes one consistent, real-time sequence.
+How can a read from an old leader violate linearizability?	The node may return stale data after another leader has accepted newer writes.
+Why can a consensus-backed system still have stale reads?	It may deliberately serve reads from lagging followers unless the read protocol establishes freshness.
+What does the CAP theorem say in practical terms?	During a network partition, a system cannot guarantee both linearizable behavior and successful responses from every nonfailed node.
+What does CAP availability mean?	Every request to a nonfailed node eventually receives a successful response, even during a partition.
+Why is pick two of three an incomplete explanation of CAP?	Network partitions are failures that can occur; the key choice is how the system behaves while they occur.
+What does CP commonly describe?	Preserving the chosen strong consistency guarantee during a partition, even if some requests cannot complete.
+What does AP commonly describe?	Allowing requests to complete during a partition while relaxing immediate agreement across replicas.
+What does PACELC add to CAP?	Even without a partition, coordination can create a trade-off between latency and consistency.
+Why does linearizability have a latency cost?	Some operations must communicate with remote participants or establish that a node is sufficiently current.
+Why is a unique ID not necessarily an ordered ID?	Random or independently assigned IDs can be unique without reflecting creation order.
+What does an auto-incrementing ID generator provide?	An increasing sequence, if generated safely by one coordinated source.
+What is sharded ID assignment?	Giving different nodes disjoint ID spaces, such as different prefixes or interleaved counters.
+What is the drawback of preallocating blocks of IDs?	Nodes can issue IDs out of global real-time order, and unused IDs may leave gaps.
+What is a UUID?	A universally unique identifier intended to avoid collisions without one central counter; ordering depends on the UUID variant.
+What is a timestamp-based unique ID?	An ID combining a time component with node identity and a counter or random component.
+What risk comes with using wall-clock timestamps for ordered IDs?	Clock rollback or skew can break ordering or cause duplicate-generation risks unless explicitly handled.
+What ordering problem do logical clocks solve?	They track meaningful operation order without assuming that wall clocks on different machines agree.
+What is a Lamport clock?	A logical counter advanced for local events and updated from received timestamps to preserve causal ordering.
+How does a Lamport clock process a received timestamp?	Advance the local counter beyond both its previous value and the received value.
+How can Lamport timestamps form a total order?	Order by counter and use a node identifier to break ties.
+If A causes B, what do Lamport timestamps guarantee?	A gets a lower timestamp than B.
+If A has a lower Lamport timestamp than B, did A necessarily cause B?	No. The events may be concurrent.
+What is a total order?	An ordering that can compare every pair of items, including unrelated ones.
+What is a causal partial order?	An order that places causes before effects while leaving some concurrent events unordered.
+What is a hybrid logical clock?	A clock combining a physical-time component with logical tracking to preserve causal order despite some clock irregularities.
+How do vector clocks differ from Lamport clocks?	Vector clocks can identify concurrency; Lamport clocks provide a compact order but cannot distinguish every concurrent pair.
+Why is a logical timestamp not automatically linearizable?	A node can issue a timestamp below a completed operation it has never heard about.
+What must a linearizable ID generator guarantee?	If request A finishes before request B starts, B receives a higher ID.
+What is a timestamp oracle?	A coordinated service that supplies ordered timestamps, often for distributed transaction snapshots.
+Why can timestamp ordering affect privacy correctness?	A snapshot must not include a later private action while excluding the earlier permission change that made it private.
+How can a single-node ID generator survive failover safely?	Persist and replicate its counter through a correct coordination protocol before acknowledging IDs.
+Why can batching help a timestamp service?	It reduces per-request coordination overhead, provided the ordering guarantees are preserved.
+How can bounded clock uncertainty help generate real-time-ordered timestamps?	A node waits long enough to make timestamp intervals respect completed-before-started operations, assuming the clock bounds actually hold.
+Why is a linearizable ID generator alone insufficient for a uniqueness constraint?	It orders attempts but does not tell an attempt whether an earlier competing claim exists and has won.
+What is consensus?	Getting participating nodes to agree on a decision despite failures allowed by the system model.
+What is single-value consensus?	Selecting one proposed value as a final shared decision.
+How can a linearizable CAS operation implement consensus?	Start with an empty value, let contenders try to replace it with their proposal, and have everyone use the stored winning value.
+What is fetch-and-add?	An atomic operation that returns a counter's old value and increments it in one step.
+Why is fetch-and-add weaker than compare-and-set for consensus?	Combined with ordinary shared memory, fetch-and-add supports agreement between two participants without waiting for a stalled participant; CAS can support any number.
+What is a primitive's consensus number?	How many participants can use that atomic operation and ordinary shared memory to agree without relying on a stalled participant to continue.
+What is uniform agreement in consensus?	No two nodes decide different values.
+What is integrity in consensus?	Once a node decides, it cannot decide a different value later.
+What is validity in consensus?	The decided value must have been proposed rather than invented outside the allowed inputs.
+What is termination in consensus?	Correct participating nodes eventually reach a decision under the protocol's progress assumptions.
+Which consensus properties concern safety?	Agreement, integrity, and validity describe outcomes that must never be violated.
+What does the FLP result rule out?	Guaranteed termination for deterministic consensus in a fully asynchronous system with even one possible crash.
+Does FLP mean practical consensus cannot work?	No. Practical systems use timing assumptions, failure detectors, randomization, or conditions that allow progress while preserving safety.
+What is total order broadcast?	Delivering messages reliably to participating nodes in the same order.
+How does a shared append-only log support agreement?	Nodes agree on each log position and process the resulting common sequence.
+What is the append-only property of a committed shared log?	Committed entries are not later replaced or reordered.
+What is state machine replication?	Replicas apply the same ordered commands to deterministic state transitions and obtain the same results.
+Why must state machine transitions be deterministic?	The same command history must not produce different replica states because of local clocks, randomness, or external responses.
+How are consensus and atomic commit related?	Consensus can decide transaction outcomes, but atomic commit also requires respecting whether every participant can commit.
+Why can atomic commit not simply commit a majority's writes?	Atomicity requires every participating resource to follow the same commit-or-abort outcome.
+What is nontriviality in atomic commitment?	If every participant votes to commit and communication succeeds without timeouts, the protocol must commit rather than always taking the easy option of aborting.
+Why is basic 2PC not a fault-tolerant consensus solution?	Its decision can become unavailable if the single coordinator fails after participants prepare.
+What are Raft, Paxos, Zab, and Viewstamped Replication?	Protocols or protocol families used to build fault-tolerant agreement and replicated logs.
+What is a consensus term or epoch?	An increasing leadership generation that lets nodes reject stale leaders and proposals.
+Why do consensus protocols use election quorums?	A new leader must gain enough support to avoid conflicting independent leaders and preserve committed history.
+How many voting nodes usually tolerate f crash failures with majority quorums?	At least 2f + 1 nodes, with a reachable majority needed to make progress.
+How many failures can a five-voter consensus group normally tolerate?	Two, provided the remaining three can communicate and satisfy the protocol's requirements.
+Why does adding replicas not automatically increase consensus write throughput?	Each committed decision still requires coordinated replication, and more voters can increase communication work.
+What is an unclean leader election?	Promoting a replica that may lack committed data, risking data loss to restore availability.
+What is consensus group reconfiguration?	Safely changing the voting membership without allowing disjoint groups to make conflicting decisions.
+Why can aggressive election timeouts hurt availability?	Temporary delays trigger repeated elections and keep interrupting useful work.
+What is Raft's pre-vote phase intended to reduce?	Disruptive elections caused by nodes that cannot actually gather the support needed to become leader.
+What is a leaderless consensus protocol?	A protocol that coordinates decisions without routing every operation through one permanent leader, while still requiring agreement.
+What is a coordination service?	A service such as ZooKeeper or etcd that provides strongly coordinated metadata and synchronization primitives.
+Why not use a coordination service for all application data?	It is optimized for small coordination state rather than general-purpose, high-volume data storage.
+What is an ephemeral node or session-bound record?	A coordination record tied to a client's session that is removed when the session is judged expired.
+What are watches or change notifications in a coordination service?	Signals that tracked metadata changed, prompting clients to refresh their view.
+How can a coordination service support service discovery?	Services register their locations and clients track the current registrations.
+How can a coordination service distribute configuration changes?	Store settings centrally and notify processes when those settings change so they can reload them.
+How can a coordination service help allocate work?	Track membership and ownership so nodes can coordinate which one handles each shard or task.
+Why use a small coordination group for a large cluster?	Only ownership and membership decisions need consensus, avoiding a vote among every application worker.
+Why do coordination-service locks still need fencing?	Session expiry cannot stop a paused former owner from resuming and sending stale writes.
+What is an observer or nonvoting replica?	A replica that receives state without participating in voting quorums, often used to offload reads or distribute data.
+Why should read consistency be checked for observers?	A nonvoting replica may lag and may require additional coordination before serving a sufficiently fresh read.

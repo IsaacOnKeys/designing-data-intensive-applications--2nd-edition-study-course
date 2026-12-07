@@ -1,0 +1,101 @@
+What is a data model?	The way data and its relationships are represented, such as tables, documents, graphs, or events.
+Why does choosing a data model matter?	It shapes which queries, updates, relationships, and changes are straightforward or awkward.
+What is a declarative query language?	You describe the result you want and let the engine choose how to produce it.
+What is an imperative approach to querying?	You spell out the steps used to read, filter, combine, and produce the result.
+Why can declarative queries help performance?	The engine can change execution plans, use indexes, and parallelize work without changing the query's meaning.
+What is a relation in the relational model?	A table of records; its rows are called tuples in the model.
+What is a primary key?	A value or combination of values that uniquely identifies a record.
+What is a foreign key?	A field or combination of fields that references a key in another table or the same table.
+What is referential integrity?	Ensuring references point to valid related records according to the database's declared rules.
+Are SQL table rows inherently ordered?	No. Use an explicit ORDER BY when the result order matters.
+What is a document data model?	Data stored as self-contained documents, often with nested objects and arrays.
+What does NoSQL describe?	A broad collection of alternatives to traditional relational databases, rather than one consistent data model or guarantee.
+What is a hierarchical data model?	A model that organizes records as a parent-child tree, making shared or many-to-many relationships harder to represent directly.
+What was the older network data model?	A record-and-pointer model in which applications navigated predefined links, unlike a declarative relational query.
+Why is a query optimizer valuable for changing data access patterns?	It can select new indexes and execution plans without requiring application code to navigate storage paths explicitly.
+What is object-relational impedance mismatch?	The extra work of mapping application objects and nested structures onto rows and tables.
+What does an object-relational mapper, or ORM, do?	Maps application objects to database records and helps generate database operations.
+What is the N+1 query problem?	One query loads a list, then another query runs for every item, causing many round trips.
+What is a one-to-many relationship?	One record is linked to several others, such as one customer having many orders.
+Why can documents suit one-to-many data?	A parent and its children can be stored and fetched together in one document.
+What is normalization?	Storing each fact in one place and referring to it by ID, reducing duplicate data and update problems.
+What is denormalization?	Copying or prejoining data to make reads simpler or faster, at the cost of keeping copies aligned.
+Why store an organization ID instead of repeating its name?	The organization can be renamed once without updating every record that refers to it.
+What is a join?	Combining related records using matching fields, such as an order's customer ID and a customer's ID.
+What is hydrating a reference?	Replacing or supplementing an ID with the record it refers to.
+What is a many-to-one relationship?	Many records refer to one shared record, such as many people living in one region.
+What is a many-to-many relationship?	Records on both sides can have multiple links, such as employees working for multiple organizations over time.
+What is a join table or associative table?	A table that stores links between records, often with foreign keys to both sides of a many-to-many relationship.
+Why can many-to-many relationships be awkward in nested documents?	Related entities are shared across documents, so embedding them can create duplication and difficult updates.
+What is a star schema?	An analytical design with a central fact table linked to dimension tables.
+What is a fact table?	A table of events or measurements, such as sales line items, with measures and links to dimensions.
+What is the grain of a fact table?	What one row represents, such as one product sold in one transaction.
+What is a dimension table?	Descriptive information used to filter and group facts, such as products, stores, customers, and dates.
+What are measures in an analytical fact table?	Values being analyzed, such as quantity sold, revenue, or cost.
+What is a snowflake schema?	A star-like analytical schema whose dimensions are split into further related tables.
+What is one big table, or OBT?	An analytical design that flattens facts and descriptive fields into a wide denormalized table.
+What is the trade-off between OBT and normalized dimensions?	OBT reduces joins but repeats data; separate dimensions centralize descriptions and make some updates easier.
+What is shredding a document?	Splitting a nested document into rows across several relational tables.
+When is a document model a good fit?	When records are mostly self-contained trees and the application usually reads their nested content together.
+When is a relational model a good fit?	When shared entities, joins, and many-to-many relationships are central to the workload.
+What does schema-on-write mean?	The system checks or applies a defined structure when data is written.
+What does schema-on-read mean?	The structure is interpreted when data is read rather than fully enforced at write time.
+What is a schema?	A description of a dataset's fields, types, and structure.
+Why is schemaless a misleading term?	Applications still assume a structure even when the database does not enforce it.
+What is a schema migration?	A controlled change to the structure or interpretation of stored data and the code that uses it.
+Why can schema-on-read help gradual changes?	Old and new record shapes can coexist while readers handle both forms.
+What is storage locality for a document?	Keeping the parts of a document close together so they can be fetched with fewer storage reads.
+When can whole-document locality become a disadvantage?	When documents are large and queries need only a small portion, or updates require costly rewrites.
+Can relational databases store document data?	Yes. Many support JSON and nested values alongside relational tables.
+What are XPath and XQuery used for?	Selecting and querying XML data, including nested structures and, with XQuery, more complex transformations and joins.
+What do JSON Pointer and JSONPath provide?	Ways to address or select values inside JSON documents.
+What is a document aggregation pipeline?	A sequence of query stages that filter, transform, group, or join document data.
+What does MongoDB's $lookup operator do?	Joins documents from another collection using matching fields.
+How do wide-column stores group related data?	They organize data by row keys and column families, which can improve locality for related values.
+What is a graph data model?	A model built from entities and the connections between them.
+What are vertices, nodes, and entities in a graph?	Names for the objects connected by relationships, such as people, accounts, or locations.
+What are edges, relationships, and arcs in a graph?	Connections between vertices, such as follows, lives_in, or transferred_to.
+When is graph modeling especially useful?	When relationships are complex and queries follow variable-length paths through them.
+What is an adjacency list?	A representation that keeps the neighbors or connected edges for each vertex.
+What is an adjacency matrix?	A matrix whose entries describe connections between pairs of vertices.
+What is a labeled property graph?	A graph whose vertices and edges have labels and key-value properties.
+What are the head and tail of a directed edge?	The tail is where the edge starts; the head is where it ends.
+What is graph traversal?	Following edges from one vertex to another to discover connected data.
+What is a hypergraph?	A graph-like model where one relationship can connect more than two vertices.
+What is Cypher?	A declarative query language for property graphs that describes patterns of vertices and edges.
+What does a variable-length path query do?	Finds connected records without requiring the number of edges to be fixed in advance.
+How can SQL query a graph with unknown path length?	Use recursive common table expressions to repeatedly follow relationships.
+What is a recursive common table expression, or recursive CTE?	A query that starts with base rows and repeatedly adds rows found from earlier results.
+What is a triple store?	A database that represents facts as subject-predicate-object statements.
+What are subject, predicate, and object in a triple?	The thing described, its property or relationship, and the value or entity it points to.
+How does a triple represent a property versus an edge?	A literal object represents a property value; an object identifying another entity represents a link.
+What is RDF?	Resource Description Framework: a standard way to represent linked facts using triples and identifiers.
+What is the Semantic Web's core idea?	Publishing machine-readable linked facts so data from different sources can be connected and queried.
+Why does RDF use globally meaningful identifiers?	They help different datasets refer to the same entities and relationship types without ambiguous local names.
+What is Turtle?	A compact text format for expressing RDF triples.
+What is SPARQL?	A query language for matching and combining patterns in RDF data.
+What is Datalog?	A query language that derives results by applying rules to facts, with strong support for recursive queries.
+What are facts and rules in Datalog?	Facts are stored records; rules describe how matching facts produce additional results.
+What is GraphQL used for?	Letting clients request a specific shape of data through an API.
+Does GraphQL require a graph database?	No. Its server can fetch data from relational databases, document stores, services, or other sources.
+How does GraphQL reduce overfetching?	The client asks for only the fields needed for its screen or operation.
+Why do GraphQL servers need query limits and authorization?	Clients can request expensive nested data, and every exposed field still needs correct access control.
+What is event sourcing?	Keeping an append-only history of business events as the source of truth and deriving current state from it.
+What is an immutable event?	A recorded fact about something that happened that is not edited in place.
+What is a command in an event-sourced system?	A request to do something that must be validated before an event records that it happened.
+Why should an event normally use a past-tense name?	It records a completed fact, such as OrderPlaced, rather than an action that may still be rejected.
+What is CQRS?	Command query responsibility segregation: using different models or paths for changing data and reading it.
+What is a projection or read model?	A derived representation of events optimized for a particular kind of query.
+Why should a projection not reject a valid committed event?	Validation already happened before the event was recorded; projections must reflect the accepted history consistently.
+Why does event order matter when rebuilding projections?	Applying the same events in a different order can produce a different final state.
+How can an event-sourced system correct a past mistake?	Append a correcting or compensating event and update projections to reflect it.
+What is a replay risk for event-sourced systems?	Rebuilding state can repeat external actions, such as sending emails, unless those effects are handled separately.
+Why can event sourcing complicate personal-data deletion?	Immutable histories retain old values, while privacy requirements may call for removing them.
+What is crypto-shredding?	Making encrypted data unreadable by deleting the required encryption key, with consequences for future replay and recovery.
+What is a DataFrame?	A table-like structure used for data transformations and analysis, often supporting richer array operations than SQL tables.
+What is a matrix?	A two-dimensional array of values, commonly used for numeric computation and machine learning.
+What is a sparse matrix?	A matrix where most entries are absent or zero, so storing only present values can save space.
+What does pivoting data do?	Turns values from one column into separate columns, such as converting user-movie ratings into a user-by-movie matrix.
+What is one-hot encoding?	Representing a category with separate indicator values, usually one active value and the rest zero.
+What is an array database?	A database designed for multidimensional arrays, such as scientific measurements or image data.
+What is time-series data?	Measurements or events associated with times, such as prices, sensor readings, or trades.

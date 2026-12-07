@@ -1,0 +1,71 @@
+What is sharding?	Splitting a dataset into smaller parts so different nodes can store and process different records.
+Does partitioning always mean distributing data across machines?	No. Some databases use it for splitting a table on one machine; others use partitioning as a synonym for sharding.
+What are tablets, token ranges, vBuckets, and database regions examples of?	Product-specific names for units of data partitioning or shard ownership.
+What is a shard?	A subset of the dataset managed as a unit for storage, routing, and movement between nodes.
+How do sharding and replication differ?	Sharding divides data; replication makes copies. A distributed database often replicates every shard.
+What is a partition key or shard key?	The field or fields used to decide which shard holds a record.
+Why shard a database?	To spread data size, read traffic, or write traffic beyond one node's capacity.
+What is the main cost of sharding?	Queries, joins, transactions, and operations that cross shards become more complicated and may require coordination.
+Why is a single-shard query often faster than a cross-shard query?	It avoids network fan-out, combining results, and waiting for multiple nodes.
+Why can a distributed transaction be needed after sharding?	One logical update may need to change records stored on several shards atomically.
+What is sharding for multitenancy?	Placing different customers' data in separate shards or grouping small customers into shared shards.
+What is resource isolation between tenants?	Preventing one customer's workload from consuming resources needed by others.
+How can separate shards improve permission isolation?	Physical separation reduces the chance that an access-control mistake exposes another tenant's data.
+What is a cell-based architecture?	Grouping services and storage for a set of tenants into largely independent units called cells.
+What is fault isolation?	Containing a fault so it affects only part of the system, such as one cell.
+Why can per-tenant shards simplify restore?	One customer's data can be restored without rolling back every other customer.
+How can shards support data residency?	A tenant's shard can be placed in the required geographic region.
+How can sharding support gradual schema rollout?	Migrate a small set of tenants first, then expand once the change behaves correctly.
+What if one tenant is too large for one shard's node?	Shard within that tenant as well, using a more detailed key or splitting strategy.
+Why might one shard per small tenant be wasteful?	Each shard has management overhead, so grouping small tenants can use resources more efficiently.
+What is workload skew?	Some keys or shards hold much more data or receive much more traffic than others.
+What is a hot shard?	A shard receiving enough traffic or work to become a bottleneck.
+What is a hot key?	One key receiving a disproportionate share of reads or writes.
+What is key-range sharding?	Assigning contiguous ranges of ordered keys to shards.
+Why does key-range sharding support range scans well?	Nearby keys are stored together, so a range query can target only the relevant shards.
+Why can timestamps cause hot spots with range sharding?	New writes all land in the shard holding the newest time range.
+How can a compound range key reduce timestamp hot spots?	Place another field before the timestamp to spread incoming writes across several key ranges.
+What is pre-splitting?	Creating shard boundaries in advance to spread expected initial load.
+What is hash sharding?	Hashing a partition key and assigning hash values or hash ranges to shards.
+What is a hash function?	A repeatable mapping from an input to a fixed-size, scattered-looking value.
+What is a hash collision?	Two different inputs produce the same hash value; systems must not assume a hash uniquely identifies the original input.
+Why does hash sharding usually spread keys evenly?	A suitable hash function scatters even similar keys across the hash space.
+What is the range-query cost of hash sharding?	Related original keys no longer sit together, so range queries may need to contact many shards.
+Why is hash(key) modulo node_count awkward for resizing?	Changing the node count changes the destination for many keys at once.
+Why keep many logical shards per physical node?	Shards can move between nodes without redefining every key's shard when capacity changes.
+What is the main limitation of a fixed shard count?	It simplifies ownership changes but can limit future granularity and require expensive resharding if chosen poorly.
+Why should a shard not be too small or too large?	Tiny shards add overhead; huge shards are harder to move, split, and balance.
+What is rebalancing?	Moving data or shard ownership so load and storage are distributed more evenly.
+What is dynamic range splitting?	Splitting a growing or busy key range into smaller shards that can be placed independently.
+How can a compound key combine hashing with ordered scans?	Hash the leading partition field while keeping later fields, such as timestamps, sorted within that field's data.
+What is partition pruning in analytics?	Skipping partitions that cannot contain rows matching the query's filters.
+What do clustering columns do in analytical storage?	Group or order related values within stored data so scans can skip more blocks and compress better.
+Why does partitioning by date help time-range queries?	Queries can read only the relevant dates instead of scanning all retained history.
+What is consistent hashing?	A family of mappings that distributes keys roughly evenly while minimizing movement when destinations change.
+Does consistent hashing mean strong replica consistency?	No. Here consistent refers to stable key placement when the set of destinations changes.
+What is a virtual node or hash-range assignment?	A logical range of hash values assigned to a physical node, often with several ranges per node.
+Why assign multiple hash ranges to each node?	It makes balancing and transferring portions of ownership easier than one fixed range per node.
+What is rendezvous hashing?	A method that scores each destination for a key and chooses the highest score, limiting remapping when destinations change.
+What is jump consistent hashing used for?	Mapping keys to buckets with low computation and limited reassignment as the bucket count changes.
+Why does evenly distributing keys not guarantee even load?	A few keys may be much larger or busier than all the others.
+What is key salting?	Adding a varying prefix or suffix to spread writes for one logical key across several physical keys.
+What is the read cost of salting a hot key?	Readers may need to fetch multiple salted keys and combine their results.
+Why does salting not automatically solve a read hot spot?	If each read still fetches every salted part, the read rate to each part may remain high.
+What do heat management or adaptive capacity try to do?	Detect busy data and adjust resource allocation or placement to reduce hot spots.
+What is a risk of fully automatic rebalancing?	It can move data during an outage or overload and make the disruption worse.
+Why can rebalancing need human oversight?	Operators can consider incident context, movement cost, and business priorities that an automatic trigger may miss.
+What should rebalancing preserve for clients?	Correct access to data while ownership changes, with controlled load and service disruption.
+What is request routing in a sharded system?	Finding the node that currently owns the data needed by a request.
+What are three common request-routing approaches?	Any node forwards to the owner, a routing tier directs requests, or the client tracks shard ownership.
+How can a coordination service help shard routing?	It stores ownership metadata and notifies clients or routers when shard assignments change.
+What is a gossip protocol?	Nodes exchange information with peers so membership or routing knowledge spreads through the cluster.
+Why must routing metadata handle change?	Failures, shard splits, and rebalancing can make cached ownership information stale.
+What is a local secondary index?	An index containing only the records stored on its own shard, also called a document-partitioned index.
+What is the write advantage of local secondary indexes?	A record and its index updates can usually be handled on the same shard.
+What is scatter/gather for a secondary-index query?	Send a query to many shards, then combine the results.
+Why can local secondary-index queries have high tail latency?	The query may wait for the slowest shard it needs.
+What is a global secondary index?	An index covering all records, itself partitioned by indexed values rather than the records' primary shard keys.
+Why is a global index also called term-partitioned?	Entries are distributed according to the indexed term or value.
+What is the read advantage of a global secondary index?	A query can target the index shards for its search values instead of searching every data shard.
+What is the write cost of a global secondary index?	Updating a record may require updating an index shard on another node.
+Why can global secondary indexes be temporarily stale?	Some systems update them asynchronously to avoid coordinating every write across shards.
